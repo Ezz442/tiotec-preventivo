@@ -4,7 +4,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <!-- Agregador: permite ejecutar "mvn test" una sola vez para los dos microservicios. -->
+    <!-- Agregador: permite ejecutar "mvn test" una sola vez para los tres microservicios. -->
     <groupId>cl.duoc.tiotec</groupId>
     <artifactId>tiotec-backend</artifactId>
     <version>1.0.0</version>
@@ -14,5 +14,6 @@
     <modules>
         <module>solicitudes-service</module>
         <module>dispositivos-service</module>
+        <module>usuarios-service</module>
     </modules>
 </project>
