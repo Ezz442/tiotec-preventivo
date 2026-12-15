@@ -46,6 +46,7 @@ Cada tarea se desarrolló en su rama y la revisó el otro integrante antes de in
 | Recordatorios | Fecha y hora validadas, **notificación local** con WorkManager, permiso en Android 13+, abre Mis acciones al tocar | Mis acciones | TT-16 · [#17](https://github.com/Ezz442/tiotec-preventivo/pull/17) |
 | Asistencia simulada | Solicitudes con categoría obligatoria, estados con confirmación e historial | Perfil → Solicitudes | TT-17 · [#18](https://github.com/Ezz442/tiotec-preventivo/pull/18) |
 | Catálogo local | Preguntas, recomendaciones y contenidos viven en el código de la app y funcionan aunque los servicios estén apagados | Evaluar, Aprende | TT-06 · [#7](https://github.com/Ezz442/tiotec-preventivo/pull/7) |
+| **Login y registro** | Inicio de sesión y registro con validación por campo (correo, contraseña, repetir), sesión guardada en DataStore y botón *Cerrar sesión*; las cuentas viven en `usuarios-service` con rol (usuario, técnico, supervisor, administrador) | Pantalla de acceso, Perfil | TT-36 |
 | **Microservicios propios** | Solicitudes y dispositivos con **CRUD completo** contra Spring Boot + MySQL; Room guarda una copia local con los mismos ids y avisa si el servicio no responde | Perfil → Solicitudes, Inicio → Mis dispositivos | TT-28 y TT-29 · [#28](https://github.com/Ezz442/tiotec-preventivo/pull/28) |
 | **API externa** | Textos de JSONPlaceholder (`GET /posts`) con Retrofit; carga, error con *Reintentar* y vacío; no usa Room ni los microservicios | Aprende → Consejos de la comunidad | TT-30 · [PR](https://github.com/Ezz442/tiotec-preventivo/pulls?q=is%3Apr+TT-30) |
 | Pruebas unitarias | JUnit 4 + MockK + coroutines-test; cobertura de la lógica cercana al 90 % (sección 6) | — | TT-31 · [PR](https://github.com/Ezz442/tiotec-preventivo/pulls?q=is%3Apr+TT-31) |
@@ -123,6 +124,16 @@ Se ejecutan en el computador del equipo. Documentación completa de rutas, cuerp
 | PATCH | `/api/dispositivos/{id}/archivado` | Archivar (dispositivos con evaluaciones) |
 | DELETE | `/api/dispositivos/{id}` | Eliminar (sin evaluaciones) |
 
+**usuarios-service** · puerto **8083** · base `tiotec_usuarios` (detalle completo en [`backend/usuarios-service/README.md`](backend/usuarios-service/README.md))
+
+| Método | Ruta | Uso en la app |
+|---|---|---|
+| POST | `/api/usuarios/registro` | Crear cuenta (TT-36) |
+| POST | `/api/usuarios/login` | Iniciar sesión (TT-36) |
+| POST | `/api/usuarios/recuperacion` · `/recuperacion/confirmar` | Recuperar contraseña (TT-37, disponible en el servicio) |
+| GET · PUT · PATCH | `/api/usuarios/{id}` · `/perfil` · `/contrasena` | Perfil (TT-37, disponible en el servicio) |
+| GET · POST · PUT · DELETE | `/api/usuarios` | Gestión de usuarios y roles, solo administrador (TT-38) |
+
 ### API externa (TT-30)
 
 | Método | URL | Uso en la app |
@@ -160,22 +171,26 @@ mvn spring-boot:run          # http://localhost:8081
 # en otra terminal, con las mismas variables:
 cd backend\dispositivos-service
 mvn spring-boot:run          # http://localhost:8082
+
+# en una tercera terminal (login, registro y roles):
+cd backend\usuarios-service
+mvn spring-boot:run          # http://localhost:8083
 ```
 
 Las bases se crean solas. Sin MySQL: agregar `-Dspring-boot.run.profiles=h2`.
 
-**3. Conectar el emulador con los servicios.** La app usa `http://localhost:8081/` y `http://localhost:8082/` (`ConfigRed.kt`); para que el emulador llegue al computador se redirigen los puertos. Hay que repetirlo cada vez que se reinicia el emulador:
+**3. Conectar la app con los servicios (TT-42).** Las URLs ya no están escritas en el código: salen de `BuildConfig`, que se genera en `app/build.gradle.kts` según el entorno.
 
-```powershell
-adb reverse tcp:8081 tcp:8081
-adb reverse tcp:8082 tcp:8082
-```
+| Entorno | Qué hacer |
+|---|---|
+| **Emulador de Android Studio** (por defecto) | Nada: la app usa `10.0.2.2`, que es el computador visto desde el emulador. No hace falta `adb reverse`. |
+| **Teléfono físico o computador del laboratorio** | Agregar en `local.properties` (no se sube a GitHub) la IP del computador: `tiotec.host=192.168.1.50`. Después sincronizar Gradle y volver a compilar. |
 
-`adb` está en `%LOCALAPPDATA%\Android\Sdk\platform-tools`.
+Los tres servicios se encuentran en `http://<host>:8081/`, `:8082/` y `:8083/`. Si cambian de red, solo se edita `tiotec.host`.
 
-**4. Ejecutar la app.** Abrir la carpeta en Android Studio, esperar la sincronización de Gradle y ejecutar la configuración **app**. Primer uso sugerido: Perfil → crear perfil → Inicio → Mis dispositivos → agregar un dispositivo → *Evaluar dispositivo*; Perfil → Solicitudes → nueva solicitud; Aprende → Consejos de la comunidad.
+**4. Ejecutar la app.** Abrir la carpeta en Android Studio, esperar la sincronización de Gradle y ejecutar la configuración **app**. Al abrirla pide **iniciar sesión** (TT-36): con `usuarios-service` encendido se puede entrar con un usuario de prueba (`usuario@tiotec.cl`, `tecnico@tiotec.cl`, `supervisor@tiotec.cl` o `admin@tiotec.cl`, clave `Demo1234`) o crear una cuenta nueva. Primer uso sugerido: Perfil → crear perfil → Inicio → Mis dispositivos → agregar un dispositivo → *Evaluar dispositivo*; Perfil → Solicitudes → nueva solicitud; Aprende → Consejos de la comunidad.
 
-Si los servicios no están encendidos la app sigue funcionando con lo guardado y muestra un aviso de falta de conexión; la pantalla Comunidad solo necesita internet.
+Para **iniciar sesión por primera vez** hace falta `usuarios-service` encendido. Con la sesión ya abierta, si los servicios se apagan la app sigue funcionando con lo guardado y muestra un aviso de falta de conexión; la pantalla Comunidad solo necesita internet.
 
 **Pruebas**
 
@@ -228,14 +243,14 @@ Sin `keystore.properties` el proyecto compila igual (debug) y el release queda s
 & "$env:LOCALAPPDATA\Android\Sdk\build-tools\<versión>\apksigner.bat" verify --verbose --print-certs app\build\outputs\apk\release\app-release.apk
 ```
 
-**Instalar y probar contra los microservicios** (emulador con los servicios encendidos y `adb reverse`):
+**Instalar y probar contra los microservicios** (emulador con los servicios encendidos):
 
 ```powershell
 adb uninstall cl.duoc.tiotecpreventivo
 adb install app\build\outputs\apk\release\app-release.apk
 ```
 
-Una instalación debug previa se firmó con otra llave, por eso hay que desinstalarla primero. En un teléfono físico los servicios del computador no son accesibles con `localhost`: para probar allí habría que usar la IP del computador en `ConfigRed.kt`.
+Una instalación debug previa se firmó con otra llave, por eso hay que desinstalarla primero. En un teléfono físico los servicios del computador no son accesibles con `10.0.2.2`: para probar allí se define `tiotec.host` en `local.properties` (ver paso 3) y se vuelve a compilar el APK.
 
 **Capturas**
 

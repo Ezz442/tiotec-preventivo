@@ -38,6 +38,7 @@ import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import cl.duoc.tiotecpreventivo.R
 import cl.duoc.tiotecpreventivo.TioTecApplication
+import cl.duoc.tiotecpreventivo.domain.Sesion
 import cl.duoc.tiotecpreventivo.data.local.InicioRepositoryLocal
 import cl.duoc.tiotecpreventivo.notificaciones.Avisos
 import cl.duoc.tiotecpreventivo.ui.screens.AccionesRuta
@@ -119,7 +120,10 @@ fun TioTecApp(
     /** Lo crea MainActivity para que Ajustes y el tema usen la misma instancia. Null en previews. */
     preferenciasViewModel: PreferenciasViewModel? = null,
     /** TT-16: pantalla que pidió abrir un aviso (por ejemplo "acciones"); null si ninguna. */
-    destinoPendiente: String? = null, onDestinoConsumido: () -> Unit = {}
+    destinoPendiente: String? = null, onDestinoConsumido: () -> Unit = {},
+    /** TT-36: quién inició sesión (null en previews); en TT-38 decide qué pantallas ve cada rol. */
+    sesion: Sesion? = null,
+    onCerrarSesion: () -> Unit = {}
 ) {
     // #controlador de navegacion
     val navController = rememberNavController()
@@ -380,6 +384,8 @@ fun TioTecApp(
 
                     PerfilScreen(
                         uiState = uiState,
+                        sesion = sesion,
+                        onCerrarSesion = onCerrarSesion,
                         onAliasChange = perfilViewModel::onAliasChange,
                         onExperienciaChange = perfilViewModel::onExperienciaChange,
                         onGuardar = perfilViewModel::guardarPerfil,

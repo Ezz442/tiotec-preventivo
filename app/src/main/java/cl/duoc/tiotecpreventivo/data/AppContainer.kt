@@ -4,7 +4,10 @@ import android.content.Context
 import cl.duoc.tiotecpreventivo.data.catalogo.CatalogoRepositoryLocal
 import cl.duoc.tiotecpreventivo.data.local.TioTecDatabase
 import cl.duoc.tiotecpreventivo.data.preferences.preferenciasDataStore
+import cl.duoc.tiotecpreventivo.data.preferences.sesionDataStore
 import cl.duoc.tiotecpreventivo.repository.AccionRepository
+import cl.duoc.tiotecpreventivo.repository.AuthRepository
+import cl.duoc.tiotecpreventivo.repository.SesionRepository
 import cl.duoc.tiotecpreventivo.repository.CatalogoRepository
 import cl.duoc.tiotecpreventivo.repository.DispositivoRepository
 import cl.duoc.tiotecpreventivo.repository.EvaluacionRepository
@@ -92,6 +95,15 @@ class AppContainer(context: Context) {
     /** TT-30: API externa (JSONPlaceholder) con Retrofit; solo lectura y en memoria, no usa Room. */
     val postsRepository: PostsRepository by lazy {
         PostsRepository(serviciosRemotos.crearApi(ConfigRed.URL_API_EXTERNA, PostsApi::class.java))
+    }
+
+    // #sesion y autenticacion (usuarios-service)
+    /** TT-36: la sesión iniciada se guarda en su propio DataStore y se borra al cerrar sesión. */
+    val sesionRepository: SesionRepository by lazy { SesionRepository(context.sesionDataStore) }
+
+    /** TT-36: login y registro contra usuarios-service; deja la sesión guardada. */
+    val authRepository: AuthRepository by lazy {
+        AuthRepository(serviciosRemotos.usuarios, sesionRepository)
     }
 
     /** Preferencias simples en DataStore (TT-08): tema, primera ejecución y avisos. */

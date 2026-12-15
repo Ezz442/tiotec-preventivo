@@ -22,6 +22,28 @@ data class ValidacionDispositivo(
     val valida: Boolean get() = errorNombre == null && errorSistemaOperativo == null
 }
 
+/** Resultado de validar el formulario de inicio de sesión (TT-36). */
+data class ValidacionLogin(
+    val correoLimpio: String,
+    val errorCorreo: String? = null,
+    val errorContrasena: String? = null
+) {
+    val valida: Boolean get() = errorCorreo == null && errorContrasena == null
+}
+
+/** Resultado de validar el formulario de registro (TT-36). */
+data class ValidacionRegistro(
+    val nombreLimpio: String,
+    val correoLimpio: String,
+    val errorNombre: String? = null,
+    val errorCorreo: String? = null,
+    val errorContrasena: String? = null,
+    val errorRepetir: String? = null
+) {
+    val valida: Boolean
+        get() = errorNombre == null && errorCorreo == null && errorContrasena == null && errorRepetir == null
+}
+
 // #validaciones de formularios
 /**
  * Reglas de los formularios de la app, en un solo lugar y sin Android (TT-26).
@@ -55,6 +77,25 @@ object ValidadorFormularios {
 
     const val CATEGORIA_VACIA = "Selecciona una categoría."
 
+    // TT-36: login y registro. Mismas reglas que usuarios-service (RegistroRequest).
+    const val NOMBRE_USUARIO_MINIMO = 2
+    const val NOMBRE_USUARIO_MAXIMO = 40
+    const val CORREO_MAXIMO = 80
+    const val CONTRASENA_MINIMA = 8
+    const val CONTRASENA_MAXIMA = 64
+
+    const val NOMBRE_USUARIO_VACIO = "Ingresa tu nombre."
+    const val NOMBRE_USUARIO_LARGO = "El nombre debe tener entre 2 y 40 caracteres."
+    const val CORREO_VACIO = "Ingresa tu correo."
+    const val CORREO_INVALIDO = "Ingresa un correo válido, por ejemplo nombre@tiotec.cl."
+    const val CONTRASENA_VACIA = "Ingresa tu contraseña."
+    const val CONTRASENA_CORTA = "La contraseña debe tener entre 8 y 64 caracteres."
+    const val CONTRASENA_DEBIL = "La contraseña debe tener letras y números."
+    const val REPETIR_VACIO = "Repite la contraseña."
+    const val REPETIR_DISTINTA = "Las contraseñas no coinciden."
+
+    private val FORMATO_CORREO = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+
     /** Quita espacios al inicio y al final y deja uno solo entre palabras. */
     fun normalizar(texto: String): String = texto.trim().replace(Regex("\\s+"), " ")
 
@@ -82,6 +123,60 @@ object ValidadorFormularios {
             errorSistemaOperativo = if (sistema == null) SISTEMA_VACIO else null
         )
     }
+
+    // #valida correo y contrasena del login
+    fun validarLogin(correo: String, contrasena: String): ValidacionLogin {
+        val correoLimpio = correo.trim().lowercase()
+        return ValidacionLogin(
+            correoLimpio = correoLimpio,
+            errorCorreo = errorCorreo(correoLimpio),
+            errorContrasena = if (contrasena.isEmpty()) CONTRASENA_VACIA else null
+        )
+    }
+
+    // #valida nombre, correo y contrasenas del registro
+    fun validarRegistro(
+        nombre: String,
+        correo: String,
+        contrasena: String,
+        repetir: String
+    ): ValidacionRegistro {
+        val nombreLimpio = normalizar(nombre)
+        val correoLimpio = correo.trim().lowercase()
+        return ValidacionRegistro(
+            nombreLimpio = nombreLimpio,
+            correoLimpio = correoLimpio,
+            errorNombre = when {
+                nombreLimpio.isEmpty() -> NOMBRE_USUARIO_VACIO
+                nombreLimpio.length !in NOMBRE_USUARIO_MINIMO..NOMBRE_USUARIO_MAXIMO -> NOMBRE_USUARIO_LARGO
+                else -> null
+            },
+            errorCorreo = errorCorreo(correoLimpio),
+            errorContrasena = errorContrasenaNueva(contrasena),
+            errorRepetir = when {
+                repetir.isEmpty() -> REPETIR_VACIO
+                repetir != contrasena -> REPETIR_DISTINTA
+                else -> null
+            }
+        )
+    }
+
+    /** Correo con formato válido; sin espacios y de hasta 80 caracteres. Null si está bien. */
+    private fun errorCorreo(correoLimpio: String): String? =
+        when {
+            correoLimpio.isEmpty() -> CORREO_VACIO
+            correoLimpio.length > CORREO_MAXIMO || !FORMATO_CORREO.matches(correoLimpio) -> CORREO_INVALIDO
+            else -> null
+        }
+
+    /** Contraseña nueva: 8 a 64 caracteres con al menos una letra y un número. Null si está bien. */
+    fun errorContrasenaNueva(contrasena: String): String? =
+        when {
+            contrasena.isEmpty() -> CONTRASENA_VACIA
+            contrasena.length !in CONTRASENA_MINIMA..CONTRASENA_MAXIMA -> CONTRASENA_CORTA
+            contrasena.none { it.isLetter() } || contrasena.none { it.isDigit() } -> CONTRASENA_DEBIL
+            else -> null
+        }
 
     // #valida que haya categoria
     fun validarSolicitud(categoria: Categoria?): String? =
