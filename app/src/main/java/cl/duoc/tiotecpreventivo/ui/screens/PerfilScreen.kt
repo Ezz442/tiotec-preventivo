@@ -27,7 +27,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import cl.duoc.tiotecpreventivo.data.local.entity.ExperienciaDigital
+import cl.duoc.tiotecpreventivo.domain.Permiso
 import cl.duoc.tiotecpreventivo.domain.Sesion
+import cl.duoc.tiotecpreventivo.domain.permite
 import cl.duoc.tiotecpreventivo.domain.ValidadorFormularios
 import cl.duoc.tiotecpreventivo.ui.components.GrupoOpciones
 import cl.duoc.tiotecpreventivo.ui.components.MensajeError
@@ -49,6 +51,10 @@ fun PerfilScreen(
     onReintentar: () -> Unit = {},
     onAbrirAjustes: () -> Unit = {},
     onAbrirSolicitudes: () -> Unit = {},
+    /** TT-37: abre Mi cuenta (editar nombre y correo, cambiar contraseña). */
+    onAbrirCuenta: () -> Unit = {},
+    /** TT-38: abre la gestión de usuarios; el botón solo aparece con permiso GESTIONAR_USUARIOS. */
+    onAbrirUsuarios: () -> Unit = {},
     /** TT-26: el Snackbar ya mostró el resultado de guardar. */
     onConsumirMensaje: () -> Unit = {}
 ) {
@@ -85,6 +91,12 @@ fun PerfilScreen(
                     style = MaterialTheme.typography.titleMedium
                 )
                 Text(text = sesion.correo, style = MaterialTheme.typography.bodyMedium)
+
+                // #lo que puede hacer este rol (TT-38)
+                Text(text = "Tu rol puede:", style = MaterialTheme.typography.titleSmall)
+                sesion.permisos.sortedBy { it.ordinal }.forEach { permiso ->
+                    Text(text = "• ${permiso.descripcion}", style = MaterialTheme.typography.bodyMedium)
+                }
             }
 
             when {
@@ -159,11 +171,31 @@ fun PerfilScreen(
                 }
             }
 
-            OutlinedButton(
-                onClick = onAbrirSolicitudes, modifier = Modifier.fillMaxWidth()
-            ) {
-                // #boton ir a solicitudes (microservicio)
-                Text("Solicitudes de asistencia")
+            if (sesion.permite(Permiso.CREAR_SOLICITUDES) || sesion.permite(Permiso.ATENDER_SOLICITUDES)) {
+                OutlinedButton(
+                    onClick = onAbrirSolicitudes, modifier = Modifier.fillMaxWidth()
+                ) {
+                    // #boton ir a solicitudes (microservicio)
+                    Text("Solicitudes de asistencia")
+                }
+            }
+
+            if (sesion != null) {
+                OutlinedButton(
+                    onClick = onAbrirCuenta, modifier = Modifier.fillMaxWidth()
+                ) {
+                    // #boton ir a mi cuenta (TT-37)
+                    Text("Mi cuenta")
+                }
+            }
+
+            if (sesion != null && sesion.tiene(Permiso.GESTIONAR_USUARIOS)) {
+                OutlinedButton(
+                    onClick = onAbrirUsuarios, modifier = Modifier.fillMaxWidth()
+                ) {
+                    // #boton ir a gestion de usuarios (solo administrador, TT-38)
+                    Text("Gestión de usuarios")
+                }
             }
 
             OutlinedButton(

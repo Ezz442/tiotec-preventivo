@@ -42,6 +42,8 @@ fun SolicitudesScreen(
     onMensajeConsumido: () -> Unit,
     onAbrirDetalle: (Long) -> Unit,
     onIrPerfil: () -> Unit,
+    /** TT-38: solo los roles con CREAR_SOLICITUDES ven el botón de nueva solicitud. */
+    puedeCrear: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -109,7 +111,7 @@ fun SolicitudesScreen(
                                 Button(onClick = onIrPerfil) {
                                     Text("Ir a Perfil")
                                 }
-                            } else {
+                            } else if (puedeCrear) {
                                 Button(
                                     onClick = onNuevaSolicitud, enabled = !uiState.guardando
                                 ) {

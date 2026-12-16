@@ -47,6 +47,8 @@ Cada tarea se desarrolló en su rama y la revisó el otro integrante antes de in
 | Asistencia simulada | Solicitudes con categoría obligatoria, estados con confirmación e historial | Perfil → Solicitudes | TT-17 · [#18](https://github.com/Ezz442/tiotec-preventivo/pull/18) |
 | Catálogo local | Preguntas, recomendaciones y contenidos viven en el código de la app y funcionan aunque los servicios estén apagados | Evaluar, Aprende | TT-06 · [#7](https://github.com/Ezz442/tiotec-preventivo/pull/7) |
 | **Login y registro** | Inicio de sesión y registro con validación por campo (correo, contraseña, repetir), sesión guardada en DataStore y botón *Cerrar sesión*; las cuentas viven en `usuarios-service` con rol (usuario, técnico, supervisor, administrador) | Pantalla de acceso, Perfil | TT-36 |
+| **Recuperar contraseña y Mi cuenta** | *¿Olvidaste tu contraseña?* en el login: pide un código de 6 dígitos (de demostración, la app no envía correos) y fija una contraseña nueva; en Perfil → *Mi cuenta* se editan nombre y correo y se cambia la contraseña | Login, Perfil → Mi cuenta | TT-37 |
+| **Roles en la app** | Cada rol ve solo lo que puede hacer (menú, solicitudes) y el administrador gestiona usuarios: cambiar rol, activar o desactivar y eliminar | Perfil, Gestión de usuarios | TT-38 |
 | **Microservicios propios** | Solicitudes y dispositivos con **CRUD completo** contra Spring Boot + MySQL; Room guarda una copia local con los mismos ids y avisa si el servicio no responde | Perfil → Solicitudes, Inicio → Mis dispositivos | TT-28 y TT-29 · [#28](https://github.com/Ezz442/tiotec-preventivo/pull/28) |
 | **API externa** | Textos de JSONPlaceholder (`GET /posts`) con Retrofit; carga, error con *Reintentar* y vacío; no usa Room ni los microservicios | Aprende → Consejos de la comunidad | TT-30 · [PR](https://github.com/Ezz442/tiotec-preventivo/pulls?q=is%3Apr+TT-30) |
 | Pruebas unitarias | JUnit 4 + MockK + coroutines-test; cobertura de la lógica cercana al 90 % (sección 6) | — | TT-31 · [PR](https://github.com/Ezz442/tiotec-preventivo/pulls?q=is%3Apr+TT-31) |
@@ -130,8 +132,8 @@ Se ejecutan en el computador del equipo. Documentación completa de rutas, cuerp
 |---|---|---|
 | POST | `/api/usuarios/registro` | Crear cuenta (TT-36) |
 | POST | `/api/usuarios/login` | Iniciar sesión (TT-36) |
-| POST | `/api/usuarios/recuperacion` · `/recuperacion/confirmar` | Recuperar contraseña (TT-37, disponible en el servicio) |
-| GET · PUT · PATCH | `/api/usuarios/{id}` · `/perfil` · `/contrasena` | Perfil (TT-37, disponible en el servicio) |
+| POST | `/api/usuarios/recuperacion` · `/recuperacion/confirmar` | Recuperar contraseña (TT-37) |
+| GET · PUT · PATCH | `/api/usuarios/{id}` · `/perfil` · `/contrasena` | Perfil: ver, editar nombre y correo, cambiar contraseña (TT-37) |
 | GET · POST · PUT · DELETE | `/api/usuarios` | Gestión de usuarios y roles, solo administrador (TT-38) |
 
 ### API externa (TT-30)

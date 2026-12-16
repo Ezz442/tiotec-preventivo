@@ -46,6 +46,8 @@ fun SolicitudDetalleScreen(
     onConfirmarEliminar: () -> Unit,
     onCancelarEliminar: () -> Unit,
     onVolver: () -> Unit,
+    /** TT-38: solo los roles con ATENDER_SOLICITUDES cambian el estado o eliminan una solicitud. */
+    puedeAtender: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -130,6 +132,7 @@ fun SolicitudDetalleScreen(
                         }
                     }
 
+                    if (puedeAtender) {
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
@@ -166,6 +169,12 @@ fun SolicitudDetalleScreen(
                         ) {
                             // #boton eliminar solicitud
                             Text("Eliminar solicitud")
+                        }
+                    }
+                    } else {
+                        // #aviso: este rol no atiende solicitudes (TT-38)
+                        item {
+                            Text("Tu rol no puede cambiar el estado de las solicitudes. Lo hace el personal técnico.")
                         }
                     }
 

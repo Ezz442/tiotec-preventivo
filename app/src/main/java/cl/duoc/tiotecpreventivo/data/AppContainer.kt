@@ -7,6 +7,7 @@ import cl.duoc.tiotecpreventivo.data.preferences.preferenciasDataStore
 import cl.duoc.tiotecpreventivo.data.preferences.sesionDataStore
 import cl.duoc.tiotecpreventivo.repository.AccionRepository
 import cl.duoc.tiotecpreventivo.repository.AuthRepository
+import cl.duoc.tiotecpreventivo.repository.UsuariosAdminRepository
 import cl.duoc.tiotecpreventivo.repository.SesionRepository
 import cl.duoc.tiotecpreventivo.repository.CatalogoRepository
 import cl.duoc.tiotecpreventivo.repository.DispositivoRepository
@@ -104,6 +105,11 @@ class AppContainer(context: Context) {
     /** TT-36: login y registro contra usuarios-service; deja la sesión guardada. */
     val authRepository: AuthRepository by lazy {
         AuthRepository(serviciosRemotos.usuarios, sesionRepository)
+    }
+
+    /** TT-38: gestión de usuarios (solo administrador) contra usuarios-service. */
+    val usuariosAdminRepository: UsuariosAdminRepository by lazy {
+        UsuariosAdminRepository(serviciosRemotos.usuarios)
     }
 
     /** Preferencias simples en DataStore (TT-08): tema, primera ejecución y avisos. */

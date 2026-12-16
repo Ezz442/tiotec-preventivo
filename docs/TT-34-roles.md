@@ -38,9 +38,9 @@ Todos los roles pueden además ver y editar **su propio perfil**, cambiar su con
 |---|:-:|:-:|:-:|:-:|
 | Inicio, Mis dispositivos, Evaluación, Resultados, Mis acciones, Aprende, Historial | ✅ | ✅ | ✅ | ✅ |
 | Perfil y Solicitudes propias | ✅ | ✅ | ✅ | ✅ |
-| Cola de solicitudes por atender | — | ✅ | ✅ | ✅ |
-| Todas las solicitudes y reasignación | — | — | ✅ | ✅ |
-| Gestión de usuarios y contenidos | — | — | — | ✅ |
+| Cambiar estado de solicitudes (TT-38) | — | ✅ | ✅ | ✅ |
+| Todas las solicitudes y reasignación (pendiente, ver [TT-38](TT-38-roles-en-la-app.md)) | — | — | ✅ | ✅ |
+| Gestión de usuarios (TT-38) y contenidos (TT-39) | — | — | — | ✅ |
 
 ## Usuarios de prueba (ficticios)
 
