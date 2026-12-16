@@ -27,6 +27,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import cl.duoc.tiotecpreventivo.data.local.entity.ExperienciaDigital
+import cl.duoc.tiotecpreventivo.domain.Sesion
 import cl.duoc.tiotecpreventivo.domain.ValidadorFormularios
 import cl.duoc.tiotecpreventivo.ui.components.GrupoOpciones
 import cl.duoc.tiotecpreventivo.ui.components.MensajeError
@@ -39,6 +40,9 @@ import cl.duoc.tiotecpreventivo.viewmodel.PerfilUiState
 fun PerfilScreen(
     modifier: Modifier = Modifier,
     uiState: PerfilUiState = PerfilUiState(),
+    /** TT-36: cuenta con la que se inició sesión; null en previews. */
+    sesion: Sesion? = null,
+    onCerrarSesion: () -> Unit = {},
     onAliasChange: (String) -> Unit = {},
     onExperienciaChange: (ExperienciaDigital) -> Unit = {},
     onGuardar: () -> Unit = {},
@@ -73,6 +77,15 @@ fun PerfilScreen(
                 text = "Usa un alias ficticio y evita ingresar datos personales reales.",
                 style = MaterialTheme.typography.bodyLarge
             )
+
+            // #cuenta con la que se inicio sesion
+            if (sesion != null) {
+                Text(
+                    text = "Sesión iniciada como ${sesion.nombre} · ${sesion.rol.etiqueta}",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(text = sesion.correo, style = MaterialTheme.typography.bodyMedium)
+            }
 
             when {
                 uiState.cargando -> {
@@ -158,6 +171,15 @@ fun PerfilScreen(
             ) {
                 // #boton ir a ajustes
                 Text("Ajustes")
+            }
+
+            if (sesion != null) {
+                OutlinedButton(
+                    // #boton cerrar sesion
+                    onClick = onCerrarSesion, modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Cerrar sesión")
+                }
             }
         }
 

@@ -6,6 +6,11 @@
     <!-- #permiso de internet (microservicios y api externa) -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Android 17 (API 37): para llegar a los microservicios en el computador (10.0.2.2 o la IP
+     del PC) la app necesita acceso a la red local. Se pide al abrir la app. -->
+    <!-- #permiso de red local (Android 17) -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
     <!-- TT-16: avisos de recordatorios (Android 13+ lo pide en tiempo de ejecución). -->
     <!-- #permiso de notificaciones -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

@@ -14,7 +14,8 @@ import java.util.concurrent.TimeUnit
  */
 class ServiciosRemotos(
     private val urlSolicitudes: String = ConfigRed.URL_SOLICITUDES,
-    private val urlDispositivos: String = ConfigRed.URL_DISPOSITIVOS
+    private val urlDispositivos: String = ConfigRed.URL_DISPOSITIVOS,
+    private val urlUsuarios: String = ConfigRed.URL_USUARIOS
 ) {
 
     // #cliente http con tiempos de espera
@@ -40,4 +41,7 @@ class ServiciosRemotos(
 
     // #api del microservicio dispositivos
     val dispositivos: DispositivosApi by lazy { crearApi(urlDispositivos, DispositivosApi::class.java) }
+
+    // #api del microservicio usuarios (TT-36)
+    val usuarios: UsuariosApi by lazy { crearApi(urlUsuarios, UsuariosApi::class.java) }
 }

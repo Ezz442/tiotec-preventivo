@@ -15,6 +15,16 @@ val propiedadesFirma = Properties().apply {
 // #true si existe la configuracion de firma
 val hayFirma = propiedadesFirma.getProperty("storeFile") != null
 
+// TT-42: direccion de los microservicios por entorno.
+// Por defecto es 10.0.2.2 (el emulador ve el computador con esa IP). Para un telefono fisico
+// o el computador del laboratorio, agregar en local.properties (no se sube a GitHub):
+//   tiotec.host=192.168.1.50
+val propiedadesLocales = Properties().apply {
+    val archivo = rootProject.file("local.properties")
+    if (archivo.exists()) archivo.inputStream().use { load(it) }
+}
+val hostServicios: String = propiedadesLocales.getProperty("tiotec.host") ?: "10.0.2.2"
+
 android {
     namespace = "cl.duoc.tiotecpreventivo"
 
@@ -45,6 +55,11 @@ android {
         versionCode = 1
         versionName = "1.0"
 
+        // #URLs de los microservicios (TT-42): se generan en BuildConfig
+        buildConfigField("String", "URL_SOLICITUDES", "\"http://$hostServicios:8081/\"")
+        buildConfigField("String", "URL_DISPOSITIVOS", "\"http://$hostServicios:8082/\"")
+        buildConfigField("String", "URL_USUARIOS", "\"http://$hostServicios:8083/\"")
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -70,6 +85,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
