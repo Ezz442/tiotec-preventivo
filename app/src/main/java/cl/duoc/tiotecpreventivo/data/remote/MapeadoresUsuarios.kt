@@ -1,6 +1,7 @@
 package cl.duoc.tiotecpreventivo.data.remote
 
 import cl.duoc.tiotecpreventivo.data.remote.model.UsuarioDto
+import cl.duoc.tiotecpreventivo.domain.CuentaUsuario
 import cl.duoc.tiotecpreventivo.domain.Permiso
 import cl.duoc.tiotecpreventivo.domain.RolUsuario
 import cl.duoc.tiotecpreventivo.domain.Sesion
@@ -22,4 +23,11 @@ fun UsuarioDto.aSesion(): Sesion? {
         rol = rolLocal,
         permisos = permisosLocales
     )
+}
+
+// #convierte un usuario del servicio a la cuenta que lista el administrador (TT-38)
+/** null si el rol no existe en la app: esa cuenta no se muestra en la lista. */
+fun UsuarioDto.aCuenta(): CuentaUsuario? {
+    val rolLocal = RolUsuario.entries.firstOrNull { it.name == rol } ?: return null
+    return CuentaUsuario(id = id, nombre = nombre, correo = correo, rol = rolLocal, activo = activo)
 }
