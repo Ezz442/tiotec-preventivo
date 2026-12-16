@@ -33,7 +33,8 @@ fun LoginScreen(
     onCorreoChange: (String) -> Unit = {},
     onContrasenaChange: (String) -> Unit = {},
     onIniciarSesion: () -> Unit = {},
-    onIrARegistro: () -> Unit = {}
+    onIrARegistro: () -> Unit = {},
+    onOlvideContrasena: () -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -80,6 +81,15 @@ fun LoginScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             TextoConCarga(texto = "Iniciar sesión", cargando = uiState.enviando, textoCargando = "Ingresando…")
+        }
+
+        TextButton(
+            // #boton ir a recuperar contrasena (TT-37)
+            onClick = onOlvideContrasena,
+            enabled = !uiState.enviando,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("¿Olvidaste tu contraseña?")
         }
 
         TextButton(

@@ -38,7 +38,10 @@ import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import cl.duoc.tiotecpreventivo.R
 import cl.duoc.tiotecpreventivo.TioTecApplication
+import cl.duoc.tiotecpreventivo.domain.AccesoPorRol
+import cl.duoc.tiotecpreventivo.domain.Permiso
 import cl.duoc.tiotecpreventivo.domain.Sesion
+import cl.duoc.tiotecpreventivo.domain.permite
 import cl.duoc.tiotecpreventivo.data.local.InicioRepositoryLocal
 import cl.duoc.tiotecpreventivo.notificaciones.Avisos
 import cl.duoc.tiotecpreventivo.ui.screens.AccionesRuta
@@ -46,6 +49,7 @@ import cl.duoc.tiotecpreventivo.ui.screens.AjustesRuta
 import cl.duoc.tiotecpreventivo.ui.screens.AjustesScreen
 import cl.duoc.tiotecpreventivo.ui.screens.AprendeScreen
 import cl.duoc.tiotecpreventivo.ui.screens.ContenidoScreen
+import cl.duoc.tiotecpreventivo.ui.screens.CuentaScreen
 import cl.duoc.tiotecpreventivo.ui.screens.DispositivosRuta
 import cl.duoc.tiotecpreventivo.ui.screens.HistorialScreen
 import cl.duoc.tiotecpreventivo.ui.screens.InicioScreen
@@ -53,9 +57,12 @@ import cl.duoc.tiotecpreventivo.ui.screens.PerfilScreen
 import cl.duoc.tiotecpreventivo.ui.screens.ResultadoScreen
 import cl.duoc.tiotecpreventivo.ui.screens.SolicitudDetalleScreen
 import cl.duoc.tiotecpreventivo.ui.screens.SolicitudesScreen
+import cl.duoc.tiotecpreventivo.ui.screens.UsuariosAdminScreen
 import cl.duoc.tiotecpreventivo.ui.theme.TioTecPreventivoTheme
 import cl.duoc.tiotecpreventivo.viewmodel.AccionesViewModel
 import cl.duoc.tiotecpreventivo.viewmodel.AccionesViewModelFactory
+import cl.duoc.tiotecpreventivo.viewmodel.CuentaViewModel
+import cl.duoc.tiotecpreventivo.viewmodel.CuentaViewModelFactory
 import cl.duoc.tiotecpreventivo.viewmodel.AprendeViewModel
 import cl.duoc.tiotecpreventivo.viewmodel.AprendeViewModelFactory
 import cl.duoc.tiotecpreventivo.viewmodel.DispositivosViewModel
@@ -76,6 +83,8 @@ import cl.duoc.tiotecpreventivo.viewmodel.SolicitudDetalleViewModel
 import cl.duoc.tiotecpreventivo.viewmodel.SolicitudDetalleViewModelFactory
 import cl.duoc.tiotecpreventivo.viewmodel.SolicitudesViewModel
 import cl.duoc.tiotecpreventivo.viewmodel.SolicitudesViewModelFactory
+import cl.duoc.tiotecpreventivo.viewmodel.UsuariosAdminViewModel
+import cl.duoc.tiotecpreventivo.viewmodel.UsuariosAdminViewModelFactory
 import cl.duoc.tiotecpreventivo.viewmodel.PostsViewModel
 import cl.duoc.tiotecpreventivo.viewmodel.PostsViewModelFactory
 import cl.duoc.tiotecpreventivo.ui.screens.ComunidadScreen
@@ -91,14 +100,18 @@ private const val RUTA_HISTORIAL = "historial"
 private const val RUTA_SOLICITUDES = "solicitudes"
 private const val RUTA_SOLICITUD_DETALLE = "solicitud/{solicitudId}"
 private const val RUTA_COMUNIDAD = "comunidad"
+private const val RUTA_CUENTA = "cuenta"
+private const val RUTA_USUARIOS = AccesoPorRol.RUTA_USUARIOS
 
 // #pestanas de la barra inferior
 /** TT-27: cada destino usa un ícono vectorial Material junto a su etiqueta visible. */
 private enum class DestinoPrincipal(
-    val ruta: String, val titulo: String, @param:DrawableRes val icono: Int
+    val ruta: String, val titulo: String, @param:DrawableRes val icono: Int,
+    /** TT-38: permiso que exige la pestaña; null si la ven todos los roles. */
+    val permiso: Permiso? = null
 ) {
     INICIO("inicio", "Inicio", R.drawable.ic_nav_inicio),
-    ACCIONES("acciones", "Mis acciones", R.drawable.ic_nav_acciones),
+    ACCIONES("acciones", "Mis acciones", R.drawable.ic_nav_acciones, Permiso.EVALUAR_DISPOSITIVOS),
     APRENDE("aprende", "Aprende", R.drawable.ic_nav_aprende),
     PERFIL("perfil", "Perfil", R.drawable.ic_nav_perfil)
 }
@@ -138,16 +151,21 @@ fun TioTecApp(
     val enSolicitudes = rutaActual == RUTA_SOLICITUDES
     val enSolicitudDetalle = rutaActual == RUTA_SOLICITUD_DETALLE
     val enComunidad = rutaActual == RUTA_COMUNIDAD
+    val enCuenta = rutaActual == RUTA_CUENTA
+    val enUsuarios = rutaActual == RUTA_USUARIOS
     val enPantallaSecundaria =
-        enDispositivos || enAjustes || enResultado || enContenido || enHistorial || enSolicitudes || enSolicitudDetalle || enComunidad
+        enDispositivos || enAjustes || enResultado || enContenido || enHistorial || enSolicitudes || enSolicitudDetalle || enComunidad || enCuenta || enUsuarios
     val esCompacto = windowWidthSizeClass == WindowWidthSizeClass.Compact
 
     val destinoSeleccionado = when {
         enDispositivos || enResultado || enHistorial -> DestinoPrincipal.INICIO.ruta
-        enAjustes || enSolicitudes || enSolicitudDetalle -> DestinoPrincipal.PERFIL.ruta
+        enAjustes || enSolicitudes || enSolicitudDetalle || enCuenta || enUsuarios -> DestinoPrincipal.PERFIL.ruta
         enContenido || enComunidad -> DestinoPrincipal.APRENDE.ruta
         else -> rutaActual
     }
+
+    // TT-38: cada rol ve solo las pestañas para las que tiene permiso.
+    val destinosVisibles = DestinoPrincipal.entries.filter { it.permiso == null || sesion.permite(it.permiso) }
 
     val navegarPrincipal: (DestinoPrincipal) -> Unit = { destino ->
         navController.navigate(destino.ruta) {
@@ -156,6 +174,14 @@ fun TioTecApp(
             }
             launchSingleTop = true
             restoreState = true
+        }
+    }
+
+    // TT-38: si se llega a una pantalla sin permiso (por ejemplo tras cambiar de cuenta), vuelve a Inicio.
+    val permisoDeLaRuta = AccesoPorRol.permisoRequerido(rutaActual)
+    LaunchedEffect(rutaActual, sesion) {
+        if (permisoDeLaRuta != null && !sesion.permite(permisoDeLaRuta)) {
+            navegarPrincipal(DestinoPrincipal.INICIO)
         }
     }
 
@@ -177,7 +203,7 @@ fun TioTecApp(
                         modifier = Modifier.padding(24.dp)
                     )
 
-                    DestinoPrincipal.entries.forEach { destino ->
+                    destinosVisibles.forEach { destino ->
                         NavigationDrawerItem(
                             label = {
                                 Text(destino.titulo)
@@ -208,6 +234,8 @@ fun TioTecApp(
                             enSolicitudes -> "Solicitudes de asistencia"
                             enSolicitudDetalle -> "Detalle de solicitud"
                             enComunidad -> "Comunidad"
+                            enCuenta -> "Mi cuenta"
+                            enUsuarios -> "Gestión de usuarios"
                             else -> "TíoTec Preventivo"
                         },
                         // TT-27: con texto aumentado el título no empuja ni tapa la flecha.
@@ -231,7 +259,7 @@ fun TioTecApp(
                 if (esCompacto && !enEvaluacion) {
                     // #menu inferior (pantallas chicas)
                     NavigationBar {
-                        DestinoPrincipal.entries.forEach { destino ->
+                        destinosVisibles.forEach { destino ->
                             NavigationBarItem(
                                 selected = destinoSeleccionado == destino.ruta,
                                 onClick = {
@@ -400,7 +428,68 @@ fun TioTecApp(
                             navController.navigate(RUTA_SOLICITUDES) {
                                 launchSingleTop = true
                             }
+                        },
+                        onAbrirCuenta = {
+                            navController.navigate(RUTA_CUENTA) {
+                                launchSingleTop = true
+                            }
+                        },
+                        onAbrirUsuarios = {
+                            navController.navigate(RUTA_USUARIOS) {
+                                launchSingleTop = true
+                            }
                         })
+                }
+
+                // #pantalla Mi cuenta (editar datos y cambiar contrasena)
+                composable(RUTA_CUENTA) {
+                    if (sesion != null) {
+                        val contenedor =
+                            (LocalContext.current.applicationContext as TioTecApplication).contenedor
+                        val factory = remember(contenedor, sesion.usuarioId) {
+                            CuentaViewModelFactory(contenedor.authRepository, sesion)
+                        }
+                        val cuentaViewModel: CuentaViewModel = viewModel(factory = factory)
+                        val uiState by cuentaViewModel.uiState.collectAsState()
+
+                        CuentaScreen(
+                            uiState = uiState,
+                            onNombreChange = cuentaViewModel::onNombreChange,
+                            onCorreoChange = cuentaViewModel::onCorreoChange,
+                            onGuardarDatos = cuentaViewModel::guardarDatos,
+                            onActualChange = cuentaViewModel::onActualChange,
+                            onNuevaChange = cuentaViewModel::onNuevaChange,
+                            onRepetirChange = cuentaViewModel::onRepetirChange,
+                            onCambiarContrasena = cuentaViewModel::cambiarContrasena,
+                            onConsumirMensaje = cuentaViewModel::consumirMensaje
+                        )
+                    }
+                }
+
+                // #pantalla gestion de usuarios (solo administrador)
+                composable(RUTA_USUARIOS) {
+                    if (sesion != null && sesion.tiene(Permiso.GESTIONAR_USUARIOS)) {
+                        val contenedor =
+                            (LocalContext.current.applicationContext as TioTecApplication).contenedor
+                        val factory = remember(contenedor, sesion.usuarioId) {
+                            UsuariosAdminViewModelFactory(contenedor.usuariosAdminRepository, sesion.usuarioId)
+                        }
+                        val adminViewModel: UsuariosAdminViewModel = viewModel(factory = factory)
+                        val uiState by adminViewModel.uiState.collectAsState()
+
+                        UsuariosAdminScreen(
+                            uiState = uiState,
+                            actorId = sesion.usuarioId,
+                            onFiltrar = adminViewModel::filtrarPorRol,
+                            onCambiarRol = adminViewModel::cambiarRol,
+                            onAlternarActivo = adminViewModel::alternarActivo,
+                            onPedirEliminar = adminViewModel::pedirEliminar,
+                            onConfirmarEliminar = adminViewModel::confirmarEliminar,
+                            onCancelarEliminar = adminViewModel::cancelarEliminar,
+                            onReintentar = adminViewModel::cargar,
+                            onConsumirMensaje = adminViewModel::consumirMensaje
+                        )
+                    }
                 }
 
                 // #pantalla Comunidad (api externa)
@@ -461,7 +550,8 @@ fun TioTecApp(
                         },
                         onIrPerfil = {
                             navegarPrincipal(DestinoPrincipal.PERFIL)
-                        })
+                        },
+                        puedeCrear = sesion.permite(Permiso.CREAR_SOLICITUDES))
                 }
 
                 composable(
@@ -494,7 +584,8 @@ fun TioTecApp(
                         onSolicitarEliminar = detalleViewModel::solicitarEliminar,
                         onConfirmarEliminar = detalleViewModel::confirmarEliminar,
                         onCancelarEliminar = detalleViewModel::cancelarEliminar,
-                        onVolver = { navController.popBackStack() }
+                        onVolver = { navController.popBackStack() },
+                        puedeAtender = sesion.permite(Permiso.ATENDER_SOLICITUDES)
                     )
                 }
 

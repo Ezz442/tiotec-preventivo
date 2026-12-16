@@ -44,6 +44,44 @@ data class ValidacionRegistro(
         get() = errorNombre == null && errorCorreo == null && errorContrasena == null && errorRepetir == null
 }
 
+/** Resultado de validar el correo al pedir la recuperación (TT-37). */
+data class ValidacionRecuperacion(
+    val correoLimpio: String,
+    val errorCorreo: String? = null
+) {
+    val valida: Boolean get() = errorCorreo == null
+}
+
+/** Resultado de validar correo, código y contraseña nueva al confirmar la recuperación (TT-37). */
+data class ValidacionConfirmacion(
+    val correoLimpio: String,
+    val codigoLimpio: String,
+    val errorCodigo: String? = null,
+    val errorNueva: String? = null,
+    val errorRepetir: String? = null
+) {
+    val valida: Boolean get() = errorCodigo == null && errorNueva == null && errorRepetir == null
+}
+
+/** Resultado de validar nombre y correo al editar la cuenta (TT-37). */
+data class ValidacionEdicionCuenta(
+    val nombreLimpio: String,
+    val correoLimpio: String,
+    val errorNombre: String? = null,
+    val errorCorreo: String? = null
+) {
+    val valida: Boolean get() = errorNombre == null && errorCorreo == null
+}
+
+/** Resultado de validar el cambio de contraseña (TT-37). */
+data class ValidacionCambioContrasena(
+    val errorActual: String? = null,
+    val errorNueva: String? = null,
+    val errorRepetir: String? = null
+) {
+    val valida: Boolean get() = errorActual == null && errorNueva == null && errorRepetir == null
+}
+
 // #validaciones de formularios
 /**
  * Reglas de los formularios de la app, en un solo lugar y sin Android (TT-26).
@@ -93,6 +131,12 @@ object ValidadorFormularios {
     const val CONTRASENA_DEBIL = "La contraseña debe tener letras y números."
     const val REPETIR_VACIO = "Repite la contraseña."
     const val REPETIR_DISTINTA = "Las contraseñas no coinciden."
+
+    const val CODIGO_VACIO = "Ingresa el código de 6 dígitos."
+    const val CODIGO_INVALIDO = "El código tiene 6 dígitos, solo números."
+    const val ACTUAL_VACIA = "Ingresa tu contraseña actual."
+    const val NUEVA_IGUAL_A_ACTUAL = "La contraseña nueva debe ser distinta de la actual."
+    const val LARGO_CODIGO = 6
 
     private val FORMATO_CORREO = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
 
@@ -175,6 +219,60 @@ object ValidadorFormularios {
             contrasena.isEmpty() -> CONTRASENA_VACIA
             contrasena.length !in CONTRASENA_MINIMA..CONTRASENA_MAXIMA -> CONTRASENA_CORTA
             contrasena.none { it.isLetter() } || contrasena.none { it.isDigit() } -> CONTRASENA_DEBIL
+            else -> null
+        }
+
+    // #valida el correo al pedir el codigo de recuperacion (TT-37)
+    fun validarRecuperacion(correo: String): ValidacionRecuperacion {
+        val correoLimpio = correo.trim().lowercase()
+        return ValidacionRecuperacion(correoLimpio, errorCorreo(correoLimpio))
+    }
+
+    // #valida codigo y contrasena nueva al confirmar la recuperacion (TT-37)
+    fun validarConfirmacion(correo: String, codigo: String, nueva: String, repetir: String): ValidacionConfirmacion {
+        val codigoLimpio = codigo.trim()
+        return ValidacionConfirmacion(
+            correoLimpio = correo.trim().lowercase(),
+            codigoLimpio = codigoLimpio,
+            errorCodigo = when {
+                codigoLimpio.isEmpty() -> CODIGO_VACIO
+                codigoLimpio.length != LARGO_CODIGO || codigoLimpio.any { !it.isDigit() } -> CODIGO_INVALIDO
+                else -> null
+            },
+            errorNueva = errorContrasenaNueva(nueva),
+            errorRepetir = errorRepetir(nueva, repetir)
+        )
+    }
+
+    // #valida nombre y correo al editar la cuenta (TT-37)
+    fun validarEdicionCuenta(nombre: String, correo: String): ValidacionEdicionCuenta {
+        val nombreLimpio = normalizar(nombre)
+        val correoLimpio = correo.trim().lowercase()
+        return ValidacionEdicionCuenta(
+            nombreLimpio = nombreLimpio,
+            correoLimpio = correoLimpio,
+            errorNombre = when {
+                nombreLimpio.isEmpty() -> NOMBRE_USUARIO_VACIO
+                nombreLimpio.length !in NOMBRE_USUARIO_MINIMO..NOMBRE_USUARIO_MAXIMO -> NOMBRE_USUARIO_LARGO
+                else -> null
+            },
+            errorCorreo = errorCorreo(correoLimpio)
+        )
+    }
+
+    // #valida el cambio de contrasena (TT-37)
+    fun validarCambioContrasena(actual: String, nueva: String, repetir: String): ValidacionCambioContrasena =
+        ValidacionCambioContrasena(
+            errorActual = if (actual.isEmpty()) ACTUAL_VACIA else null,
+            errorNueva = errorContrasenaNueva(nueva)
+                ?: if (nueva == actual) NUEVA_IGUAL_A_ACTUAL else null,
+            errorRepetir = errorRepetir(nueva, repetir)
+        )
+
+    private fun errorRepetir(contrasena: String, repetir: String): String? =
+        when {
+            repetir.isEmpty() -> REPETIR_VACIO
+            repetir != contrasena -> REPETIR_DISTINTA
             else -> null
         }
 

@@ -10,14 +10,14 @@ enum class RolUsuario(val etiqueta: String) {
 }
 
 /** Acciones que un rol puede hacer; la app las usa para mostrar u ocultar pantallas. */
-enum class Permiso {
-    EVALUAR_DISPOSITIVOS,
-    CREAR_SOLICITUDES,
-    ATENDER_SOLICITUDES,
-    VER_TODAS_LAS_SOLICITUDES,
-    REASIGNAR_SOLICITUDES,
-    GESTIONAR_CONTENIDOS,
-    GESTIONAR_USUARIOS
+enum class Permiso(val descripcion: String) {
+    EVALUAR_DISPOSITIVOS("Evaluar tus dispositivos y ver tus acciones"),
+    CREAR_SOLICITUDES("Pedir asistencia con una solicitud"),
+    ATENDER_SOLICITUDES("Atender solicitudes y cambiar su estado"),
+    VER_TODAS_LAS_SOLICITUDES("Ver todas las solicitudes"),
+    REASIGNAR_SOLICITUDES("Reasignar solicitudes"),
+    GESTIONAR_CONTENIDOS("Gestionar los contenidos de Aprende"),
+    GESTIONAR_USUARIOS("Gestionar usuarios y roles")
 }
 
 // #sesion del usuario que inicio sesion

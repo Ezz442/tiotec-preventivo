@@ -8,7 +8,7 @@ Tres microservicios Spring Boot 3.5 (Java 17+), cada uno con su propia base de d
 | [`dispositivos-service`](dispositivos-service/README.md) | 8082 | `tiotec_dispositivos` | `/api/dispositivos` | Enzo |
 | [`usuarios-service`](usuarios-service/README.md) | 8083 | `tiotec_usuarios` | `/api/usuarios` (login, registro, recuperación, perfil y roles) | Gerard |
 
-**Por qué dos servicios y no uno:** cada recurso tiene su propio ciclo de vida y reglas (estados y transiciones en solicitudes; nombre único y archivado en dispositivos), se despliegan y prueban por separado y ninguno lee la base del otro.
+**Por qué tres servicios y no uno:** cada recurso tiene su propio ciclo de vida y reglas (estados y transiciones en solicitudes; nombre único y archivado en dispositivos; cuentas, roles y permisos en usuarios), se despliegan y prueban por separado y ninguno lee la base del otro.
 
 **Ejecutar los tres:** definir `DB_USER` y `DB_PASSWORD`, abrir una terminal por servicio y correr `mvn spring-boot:run` en cada carpeta. Desde `backend/`, `mvn test` prueba los tres. Desde el emulador Android: `http://10.0.2.2:8081/`, `http://10.0.2.2:8082/` y `http://10.0.2.2:8083/`.
 
