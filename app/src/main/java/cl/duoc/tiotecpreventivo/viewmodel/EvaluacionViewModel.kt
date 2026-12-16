@@ -1,5 +1,6 @@
 package cl.duoc.tiotecpreventivo.viewmodel
 
+import cl.duoc.tiotecpreventivo.domain.ValidadorFormularios
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.tiotecpreventivo.repository.CatalogoRepository
@@ -113,9 +114,10 @@ class EvaluacionViewModel(
 
         val pregunta = estado.preguntas.getOrNull(estado.indiceActual) ?: return
 
-        if (pregunta.id !in estado.respuestas) {
+        val error = ValidadorFormularios.validarRespuesta(pregunta.id in estado.respuestas)
+        if (error != null) {
             _uiState.update {
-                it.copy(errorPregunta = "Selecciona una respuesta para continuar.")
+                it.copy(errorPregunta = error)
             }
             return
         }
@@ -156,7 +158,7 @@ class EvaluacionViewModel(
             _uiState.update {
                 it.copy(
                     indiceActual = indicePendiente,
-                    errorPregunta = "Responde esta pregunta antes de revisar."
+                    errorPregunta = ValidadorFormularios.validarRespuestaAntesDeRevisar(false)
                 )
             }
             return false

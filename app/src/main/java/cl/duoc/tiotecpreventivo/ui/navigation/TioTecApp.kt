@@ -49,6 +49,9 @@ import cl.duoc.tiotecpreventivo.ui.screens.AjustesRuta
 import cl.duoc.tiotecpreventivo.ui.screens.AjustesScreen
 import cl.duoc.tiotecpreventivo.ui.screens.AprendeScreen
 import cl.duoc.tiotecpreventivo.ui.screens.ContenidoScreen
+import cl.duoc.tiotecpreventivo.ui.screens.ContenidosAdminScreen
+import cl.duoc.tiotecpreventivo.viewmodel.ContenidosAdminViewModel
+import cl.duoc.tiotecpreventivo.viewmodel.ContenidosAdminViewModelFactory
 import cl.duoc.tiotecpreventivo.ui.screens.CuentaScreen
 import cl.duoc.tiotecpreventivo.ui.screens.DispositivosRuta
 import cl.duoc.tiotecpreventivo.ui.screens.HistorialScreen
@@ -102,6 +105,7 @@ private const val RUTA_SOLICITUD_DETALLE = "solicitud/{solicitudId}"
 private const val RUTA_COMUNIDAD = "comunidad"
 private const val RUTA_CUENTA = "cuenta"
 private const val RUTA_USUARIOS = AccesoPorRol.RUTA_USUARIOS
+private const val RUTA_GESTION_CONTENIDOS = AccesoPorRol.RUTA_GESTION_CONTENIDOS
 
 // #pestanas de la barra inferior
 /** TT-27: cada destino usa un ícono vectorial Material junto a su etiqueta visible. */
@@ -153,13 +157,14 @@ fun TioTecApp(
     val enComunidad = rutaActual == RUTA_COMUNIDAD
     val enCuenta = rutaActual == RUTA_CUENTA
     val enUsuarios = rutaActual == RUTA_USUARIOS
+    val enGestionContenidos = rutaActual == RUTA_GESTION_CONTENIDOS
     val enPantallaSecundaria =
-        enDispositivos || enAjustes || enResultado || enContenido || enHistorial || enSolicitudes || enSolicitudDetalle || enComunidad || enCuenta || enUsuarios
+        enDispositivos || enAjustes || enResultado || enContenido || enHistorial || enSolicitudes || enSolicitudDetalle || enComunidad || enCuenta || enUsuarios || enGestionContenidos
     val esCompacto = windowWidthSizeClass == WindowWidthSizeClass.Compact
 
     val destinoSeleccionado = when {
         enDispositivos || enResultado || enHistorial -> DestinoPrincipal.INICIO.ruta
-        enAjustes || enSolicitudes || enSolicitudDetalle || enCuenta || enUsuarios -> DestinoPrincipal.PERFIL.ruta
+        enAjustes || enSolicitudes || enSolicitudDetalle || enCuenta || enUsuarios || enGestionContenidos -> DestinoPrincipal.PERFIL.ruta
         enContenido || enComunidad -> DestinoPrincipal.APRENDE.ruta
         else -> rutaActual
     }
@@ -236,6 +241,7 @@ fun TioTecApp(
                             enComunidad -> "Comunidad"
                             enCuenta -> "Mi cuenta"
                             enUsuarios -> "Gestión de usuarios"
+                            enGestionContenidos -> "Gestión de contenidos"
                             else -> "TíoTec Preventivo"
                         },
                         // TT-27: con texto aumentado el título no empuja ni tapa la flecha.
@@ -374,7 +380,9 @@ fun TioTecApp(
                     val contenedor = (context.applicationContext as TioTecApplication).contenedor
 
                     val factory = remember(contenedor) {
-                        AprendeViewModelFactory(contenedor.catalogoRepository)
+                        AprendeViewModelFactory(
+                            contenedor.catalogoRepository, contenedor.contenidoRepository.observar()
+                        )
                     }
 
                     val aprendeViewModel: AprendeViewModel = viewModel(factory = factory)
@@ -434,6 +442,11 @@ fun TioTecApp(
                                 launchSingleTop = true
                             }
                         },
+                        onAbrirContenidos = {
+                            navController.navigate(RUTA_GESTION_CONTENIDOS) {
+                                launchSingleTop = true
+                            }
+                        },
                         onAbrirUsuarios = {
                             navController.navigate(RUTA_USUARIOS) {
                                 launchSingleTop = true
@@ -462,6 +475,33 @@ fun TioTecApp(
                             onRepetirChange = cuentaViewModel::onRepetirChange,
                             onCambiarContrasena = cuentaViewModel::cambiarContrasena,
                             onConsumirMensaje = cuentaViewModel::consumirMensaje
+                        )
+                    }
+                }
+
+                // #pantalla gestion de contenidos (solo administrador, TT-39)
+                composable(RUTA_GESTION_CONTENIDOS) {
+                    if (sesion != null && sesion.tiene(Permiso.GESTIONAR_CONTENIDOS)) {
+                        val contenedor =
+                            (LocalContext.current.applicationContext as TioTecApplication).contenedor
+                        val viewModel: ContenidosAdminViewModel = viewModel(
+                            factory = remember(contenedor) {
+                                ContenidosAdminViewModelFactory(contenedor.contenidoRepository)
+                            }
+                        )
+                        val uiState by viewModel.uiState.collectAsState()
+
+                        ContenidosAdminScreen(
+                            uiState = uiState,
+                            onCategoriaChange = viewModel::cambiarCategoria,
+                            onTituloChange = viewModel::cambiarTitulo,
+                            onResumenChange = viewModel::cambiarResumen,
+                            onCuerpoChange = viewModel::cambiarCuerpo,
+                            onGuardar = viewModel::guardar,
+                            onCancelar = viewModel::cancelarEdicion,
+                            onEditar = viewModel::editar,
+                            onEliminar = viewModel::eliminar,
+                            onConsumirMensaje = viewModel::consumirMensaje
                         )
                     }
                 }
@@ -685,9 +725,11 @@ fun TioTecApp(
                     val contenidoId = entrada.arguments?.getString("contenidoId").orEmpty()
                     val contenedor =
                         (LocalContext.current.applicationContext as TioTecApplication).contenedor
-                    val contenido = remember(contenidoId) {
-                        contenedor.catalogoRepository.contenido(contenidoId)
-                    }
+                    // TT-39: si no está en el catálogo fijo, puede ser uno creado por el administrador.
+                    val propios by remember(contenedor) { contenedor.contenidoRepository.observar() }
+                        .collectAsState(initial = emptyList())
+                    val contenido = contenedor.catalogoRepository.contenido(contenidoId)
+                        ?: propios.firstOrNull { it.id == contenidoId }
 
                     ContenidoScreen(
                         contenido = contenido, onVolver = { navController.popBackStack() })

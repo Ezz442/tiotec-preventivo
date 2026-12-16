@@ -10,6 +10,7 @@ package cl.duoc.tiotecpreventivo.domain
 object AccesoPorRol {
 
     const val RUTA_USUARIOS = "usuarios"
+    const val RUTA_GESTION_CONTENIDOS = "gestion_contenidos"
 
     /** Pantallas del flujo de evaluación: mismos textos que las rutas de TioTecApp. */
     private val RUTAS_DE_EVALUACION = setOf(
@@ -19,6 +20,7 @@ object AccesoPorRol {
     /** Permiso que exige abrir [ruta], o null si cualquier cuenta con sesión puede verla. */
     fun permisoRequerido(ruta: String?): Permiso? = when (ruta) {
         RUTA_USUARIOS -> Permiso.GESTIONAR_USUARIOS
+        RUTA_GESTION_CONTENIDOS -> Permiso.GESTIONAR_CONTENIDOS
         in RUTAS_DE_EVALUACION -> Permiso.EVALUAR_DISPOSITIVOS
         else -> null
     }
