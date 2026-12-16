@@ -1,5 +1,6 @@
 package cl.duoc.tiotecpreventivo.viewmodel
 
+import cl.duoc.tiotecpreventivo.repository.SolicitudRepositoryLocal
 import cl.duoc.tiotecpreventivo.data.catalogo.Categoria
 import cl.duoc.tiotecpreventivo.data.local.entity.EstadoSolicitud
 import cl.duoc.tiotecpreventivo.repository.PerfilDaoFalso
@@ -26,7 +27,7 @@ import org.junit.Test
 class SolicitudesViewModelTest {
 
     private val dao = SolicitudDaoFalso()
-    private val repositorio = SolicitudRepository(dao) { 1_000L }
+    private val repositorio = SolicitudRepositoryLocal(dao) { 1_000L }
 
     @Before
     fun dispatcher() = Dispatchers.setMain(UnconfinedTestDispatcher())

@@ -1,5 +1,7 @@
 package cl.duoc.tiotecpreventivo.data.local
 
+import cl.duoc.tiotecpreventivo.repository.DispositivoRepositoryLocal
+import cl.duoc.tiotecpreventivo.repository.SolicitudRepositoryLocal
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -45,7 +47,7 @@ class PersistenciaReaperturaTest {
         val primera = TioTecDatabase.construir(context, nombreBase)
         val perfilId = PerfilRepository(primera.perfilDao())
             .guardar("Tío Prueba", ExperienciaDigital.INTERMEDIO)
-        val dispositivoId = DispositivoRepository(primera.dispositivoDao())
+        val dispositivoId = DispositivoRepositoryLocal(primera.dispositivoDao())
             .crear(perfilId, "Teléfono de prueba", SistemaOperativo.ANDROID)
         EvaluacionRepository(
             primera.evaluacionDao(), primera.dispositivoDao(), CatalogoRepositoryLocal()
@@ -54,7 +56,7 @@ class PersistenciaReaperturaTest {
             CatalogoLocal.preguntas.associate { it.id to ValorRespuesta.NO },
             Categoria.entries.map { ResultadoCalculado(it, 6, NivelRiesgo.RIESGO_ALTO, "Prueba") }
         )
-        SolicitudRepository(primera.solicitudDao()).crear(perfilId, Categoria.RECUPERACION)
+        SolicitudRepositoryLocal(primera.solicitudDao()).crear(perfilId, Categoria.RECUPERACION)
         primera.close()
 
         // Segunda "apertura": se leen desde el mismo archivo.

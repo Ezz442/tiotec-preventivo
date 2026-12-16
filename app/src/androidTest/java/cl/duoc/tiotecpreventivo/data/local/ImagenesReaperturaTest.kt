@@ -1,5 +1,6 @@
 package cl.duoc.tiotecpreventivo.data.local
 
+import cl.duoc.tiotecpreventivo.repository.DispositivoRepositoryLocal
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -52,7 +53,7 @@ class ImagenesReaperturaTest {
         // Primera apertura: se asocia una imagen al dispositivo.
         val primera = TioTecDatabase.construir(context, nombreBase)
         val perfilId = PerfilRepository(primera.perfilDao()).guardar("Tío Prueba", ExperienciaDigital.INTERMEDIO)
-        val dispositivos = DispositivoRepository(primera.dispositivoDao())
+        val dispositivos = DispositivoRepositoryLocal(primera.dispositivoDao())
         val id = dispositivos.crear(perfilId, "Teléfono de prueba", SistemaOperativo.ANDROID)
 
         val almacen = AlmacenImagenesLocal(base)
@@ -64,7 +65,7 @@ class ImagenesReaperturaTest {
         // Segunda apertura: nueva base y nuevo almacén sobre los mismos archivos.
         val segunda = TioTecDatabase.construir(context, nombreBase)
         try {
-            val guardado = DispositivoRepository(segunda.dispositivoDao()).obtener(id)!!
+            val guardado = DispositivoRepositoryLocal(segunda.dispositivoDao()).obtener(id)!!
             assertEquals(ruta, guardado.imagenRuta)
 
             val reabierto = AlmacenImagenesLocal(base)
@@ -79,7 +80,7 @@ class ImagenesReaperturaTest {
     fun quitarLaFotoBorraArchivoYRutaAlReabrir(): Unit = runBlocking {
         val primera = TioTecDatabase.construir(context, nombreBase)
         val perfilId = PerfilRepository(primera.perfilDao()).guardar("Tío Prueba", ExperienciaDigital.INTERMEDIO)
-        val dispositivos = DispositivoRepository(primera.dispositivoDao())
+        val dispositivos = DispositivoRepositoryLocal(primera.dispositivoDao())
         val id = dispositivos.crear(perfilId, "Tablet de prueba", SistemaOperativo.IOS)
         val almacen = AlmacenImagenesLocal(base)
         val ruta = almacen.nuevaRuta(id)
@@ -93,7 +94,7 @@ class ImagenesReaperturaTest {
 
         val segunda = TioTecDatabase.construir(context, nombreBase)
         try {
-            assertEquals(null, DispositivoRepository(segunda.dispositivoDao()).obtener(id)!!.imagenRuta)
+            assertEquals(null, DispositivoRepositoryLocal(segunda.dispositivoDao()).obtener(id)!!.imagenRuta)
             assertFalse(AlmacenImagenesLocal(base).existe(ruta))
         } finally {
             segunda.close()

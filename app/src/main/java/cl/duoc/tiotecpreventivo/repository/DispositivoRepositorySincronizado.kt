@@ -26,7 +26,7 @@ class DispositivoRepositorySincronizado(
     private val sincronizacionDao: SincronizacionDao,
     private val perfilDao: PerfilDao,
     reloj: () -> Long = System::currentTimeMillis
-) : DispositivoRepository(dao, reloj) {
+) : DispositivoRepositoryLocal(dao, reloj) {
 
     // #baja la lista del servicio y actualiza Room
     override suspend fun sincronizar() {

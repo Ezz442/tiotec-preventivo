@@ -1,5 +1,6 @@
 package cl.duoc.tiotecpreventivo.viewmodel
 
+import cl.duoc.tiotecpreventivo.repository.DispositivoRepositoryLocal
 import cl.duoc.tiotecpreventivo.data.imagenes.AlmacenImagenesLocal
 import cl.duoc.tiotecpreventivo.data.local.entity.DispositivoEntity
 import cl.duoc.tiotecpreventivo.data.local.entity.SistemaOperativo
@@ -45,7 +46,7 @@ class DispositivosFotoViewModelTest {
                 sistemaOperativo = SistemaOperativo.ANDROID, creadoEn = 0, actualizadoEn = 0)
         )
         viewModel = DispositivosViewModel(
-            dispositivoRepository = DispositivoRepository(dao) { 1_000L },
+            dispositivoRepository = DispositivoRepositoryLocal(dao) { 1_000L },
             perfilRepository = PerfilRepository(PerfilDaoFalso(perfilDePrueba())),
             almacenImagenes = almacen
         )
