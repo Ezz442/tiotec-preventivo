@@ -12,6 +12,8 @@ object AccesoPorRol {
     const val RUTA_USUARIOS = "usuarios"
     const val RUTA_GESTION_CONTENIDOS = "gestion_contenidos"
 
+    const val RUTA_EDITAR_SOLICITUD = "solicitud/{solicitudId}/editar"
+
     /** Pantallas del flujo de evaluación: mismos textos que las rutas de TioTecApp. */
     private val RUTAS_DE_EVALUACION = setOf(
         "acciones", "dispositivos", "evaluacion/{dispositivoId}", "historial"
@@ -21,6 +23,7 @@ object AccesoPorRol {
     fun permisoRequerido(ruta: String?): Permiso? = when (ruta) {
         RUTA_USUARIOS -> Permiso.GESTIONAR_USUARIOS
         RUTA_GESTION_CONTENIDOS -> Permiso.GESTIONAR_CONTENIDOS
+        RUTA_EDITAR_SOLICITUD -> Permiso.CREAR_SOLICITUDES
         in RUTAS_DE_EVALUACION -> Permiso.EVALUAR_DISPOSITIVOS
         else -> null
     }

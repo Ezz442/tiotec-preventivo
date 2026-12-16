@@ -7,6 +7,13 @@ import cl.duoc.tiotecpreventivo.data.local.entity.SolicitudConHistorial
 import cl.duoc.tiotecpreventivo.data.local.entity.SolicitudEntity
 import kotlinx.coroutines.flow.Flow
 
+/** Datos editables de una solicitud (TT-40). El alias solo lo guarda el servicio. */
+data class DatosSolicitud(
+    val alias: String,
+    val categoria: Categoria,
+    val estado: EstadoSolicitud
+)
+
 // #repositorio de solicitudes (Room)
 /**
  * Solicitudes de asistencia simuladas (TT-04, 4.8). Esta clase lee la copia local (Room);
@@ -30,6 +37,12 @@ open class SolicitudRepository(
 
     open suspend fun cambiarEstado(id: Long, estado: EstadoSolicitud): Boolean =
         dao.cambiarEstado(id, estado, reloj())
+
+    /** TT-40: datos para el formulario de edición. null si no existe o no hay servicio. */
+    open suspend fun obtenerParaEditar(id: Long): DatosSolicitud? = null
+
+    /** TT-40: cambia alias y categoría. false si no existe o no hay servicio. */
+    open suspend fun actualizar(id: Long, alias: String, categoria: Categoria): Boolean = false
 
     /** Borra la solicitud. Devuelve false si ya no existía. */
     open suspend fun eliminar(id: Long): Boolean = dao.borrar(id) > 0

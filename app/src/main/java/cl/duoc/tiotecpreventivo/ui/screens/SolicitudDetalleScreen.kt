@@ -48,7 +48,9 @@ fun SolicitudDetalleScreen(
     onVolver: () -> Unit,
     /** TT-38: solo los roles con ATENDER_SOLICITUDES cambian el estado o eliminan una solicitud. */
     puedeAtender: Boolean = true,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** TT-40: abre el formulario; el botón solo aparece mientras está pendiente. */
+    onEditar: (() -> Unit)? = null
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val formatoFecha = remember {
@@ -128,6 +130,14 @@ fun SolicitudDetalleScreen(
                                         formatoFecha.format(Date(detalle.solicitud.creadaEn))
                                     }"
                                 )
+                            }
+                        }
+                    }
+
+                    if (onEditar != null && detalle.solicitud.estado == EstadoSolicitud.PENDIENTE) {
+                        item {
+                            Button(onClick = onEditar, modifier = Modifier.fillMaxWidth()) {
+                                Text("Editar solicitud")
                             }
                         }
                     }
