@@ -219,16 +219,18 @@ Para **iniciar sesión por primera vez** hace falta `usuarios-service` encendido
 cd backend; mvn test
 ```
 
-**Cobertura de la lógica (TT-31, JaCoCo, 300 pruebas JVM sin fallos)**
+**Cobertura de la lógica (TT-43, JaCoCo, pruebas JVM sin fallos)**
 
 | Paquete | Instrucciones cubiertas |
 |---|---|
-| `viewmodel` | 86 % |
-| `repository` | 88 % |
-| `domain` | 95 % |
+| `viewmodel` | 85 % |
+| `repository` | 87 % |
+| `domain` | 91 % |
 | `data.remote` | 90 % |
 
-Sobre las 2.131 líneas de esos paquetes quedan 213 sin cubrir (cerca del 90 %). El total del proyecto es menor porque incluye pantallas Compose y clases generadas por Room, que no son lógica de negocio. Los microservicios tienen sus propias pruebas (9 en solicitudes y 10 en dispositivos). El resultado de EP2 sigue documentado en `docs/TT-21-verificacion.md`.
+Sobre las 3.014 líneas de esos paquetes quedan 359 sin cubrir (cerca del 88 %). El total del proyecto es menor porque incluye pantallas Compose y clases generadas por Room, que no son lógica de negocio. Los microservicios tienen sus propias pruebas. El resultado de EP2 sigue documentado en `docs/TT-21-verificacion.md`.
+
+![Reporte de cobertura JaCoCo](docs/capturas/cobertura-tt43.png)
 
 ## 7. APK firmado
 
