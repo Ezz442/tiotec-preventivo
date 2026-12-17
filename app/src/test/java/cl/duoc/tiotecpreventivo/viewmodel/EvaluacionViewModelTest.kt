@@ -1,5 +1,6 @@
 package cl.duoc.tiotecpreventivo.viewmodel
 
+import cl.duoc.tiotecpreventivo.repository.DispositivoRepositoryLocal
 import cl.duoc.tiotecpreventivo.data.catalogo.CatalogoLocal
 import cl.duoc.tiotecpreventivo.data.catalogo.CatalogoRepositoryLocal
 import cl.duoc.tiotecpreventivo.data.catalogo.ValorRespuesta
@@ -47,7 +48,7 @@ class EvaluacionViewModelTest {
     private fun viewModel(dispositivoId: Long = 1) = EvaluacionViewModel(
         dispositivoId = dispositivoId,
         catalogoRepository = catalogo,
-        dispositivoRepository = DispositivoRepository(dispositivos),
+        dispositivoRepository = DispositivoRepositoryLocal(dispositivos),
         evaluacionRepository = EvaluacionRepository(evaluaciones, dispositivos, catalogo) { 5_000L }
     )
 

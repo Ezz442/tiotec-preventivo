@@ -1,5 +1,6 @@
 package cl.duoc.tiotecpreventivo.data.local
 
+import cl.duoc.tiotecpreventivo.repository.DispositivoRepositoryLocal
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -49,7 +50,7 @@ class HistorialRoomTest {
     private fun abrir() {
         db = TioTecDatabase.construir(context, nombreBase)
         perfiles = PerfilRepository(db.perfilDao()) { ahora }
-        dispositivos = DispositivoRepository(db.dispositivoDao()) { ahora }
+        dispositivos = DispositivoRepositoryLocal(db.dispositivoDao()) { ahora }
         evaluaciones = EvaluacionRepository(db.evaluacionDao(), db.dispositivoDao(), catalogo) { ahora }
     }
 

@@ -1,5 +1,7 @@
 package cl.duoc.tiotecpreventivo.data.local
 
+import cl.duoc.tiotecpreventivo.repository.DispositivoRepositoryLocal
+import cl.duoc.tiotecpreventivo.repository.SolicitudRepositoryLocal
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -62,13 +64,13 @@ class RepositoriosRoomTest {
             ApplicationProvider.getApplicationContext(), TioTecDatabase::class.java
         ).build()
         perfiles = PerfilRepository(db.perfilDao(), reloj)
-        dispositivos = DispositivoRepository(db.dispositivoDao(), reloj)
+        dispositivos = DispositivoRepositoryLocal(db.dispositivoDao(), reloj)
         evaluaciones = EvaluacionRepository(
             db.evaluacionDao(), db.dispositivoDao(), CatalogoRepositoryLocal(), reloj
         )
         acciones = AccionRepository(db.accionDao(), reloj)
         recordatorios = RecordatorioRepository(db.recordatorioDao(), reloj)
-        solicitudes = SolicitudRepository(db.solicitudDao(), reloj)
+        solicitudes = SolicitudRepositoryLocal(db.solicitudDao(), reloj)
     }
 
     @After

@@ -30,7 +30,7 @@ class SolicitudRepositorySincronizado(
     private val sincronizacionDao: SincronizacionDao,
     private val perfilDao: PerfilDao,
     reloj: () -> Long = System::currentTimeMillis
-) : SolicitudRepository(dao, reloj) {
+) : SolicitudRepositoryLocal(dao, reloj) {
 
     // #baja la lista del servicio y actualiza Room
     override suspend fun sincronizar() {

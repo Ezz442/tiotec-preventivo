@@ -1,5 +1,6 @@
 package cl.duoc.tiotecpreventivo.viewmodel
 
+import cl.duoc.tiotecpreventivo.repository.DispositivoRepositoryLocal
 import cl.duoc.tiotecpreventivo.data.imagenes.AlmacenImagenesLocal
 import cl.duoc.tiotecpreventivo.repository.DispositivoDaoFalso
 import cl.duoc.tiotecpreventivo.repository.DispositivoRepository
@@ -47,7 +48,7 @@ class DispositivosGaleriaViewModelTest {
         almacen = AlmacenImagenesLocal(carpeta.root)
         dao.filas.value = listOf(dispositivoDePrueba(1, "Teléfono de prueba"))
         viewModel = DispositivosViewModel(
-            DispositivoRepository(dao) { 1_000L }, PerfilRepository(PerfilDaoFalso(perfilDePrueba())), almacen
+            DispositivoRepositoryLocal(dao) { 1_000L }, PerfilRepository(PerfilDaoFalso(perfilDePrueba())), almacen
         )
     }
 

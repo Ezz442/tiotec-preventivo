@@ -1,7 +1,6 @@
 package cl.duoc.tiotecpreventivo.repository
 
 import cl.duoc.tiotecpreventivo.data.catalogo.Categoria
-import cl.duoc.tiotecpreventivo.data.local.dao.SolicitudDao
 import cl.duoc.tiotecpreventivo.data.local.entity.EstadoSolicitud
 import cl.duoc.tiotecpreventivo.data.local.entity.SolicitudConHistorial
 import cl.duoc.tiotecpreventivo.data.local.entity.SolicitudEntity
@@ -14,42 +13,36 @@ data class DatosSolicitud(
     val estado: EstadoSolicitud
 )
 
-// #repositorio de solicitudes (Room)
+// #contrato del repositorio de solicitudes
 /**
- * Solicitudes de asistencia simuladas (TT-04, 4.8). Esta clase lee la copia local (Room);
- * crear, cambiar estado y eliminar se hacen en el microservicio (ver SolicitudRepositorySincronizado).
- * No se envía nada a especialistas reales.
+ * TT-41: lo que la app puede hacer con las solicitudes. Los ViewModels dependen de esta interfaz y
+ * [cl.duoc.tiotecpreventivo.data.AppContainer] decide qué implementación entrega.
  */
-open class SolicitudRepository(
-    protected val dao: SolicitudDao,
-    protected val reloj: () -> Long = System::currentTimeMillis
-) {
+interface SolicitudRepository {
 
-    fun observarTodas(): Flow<List<SolicitudEntity>> = dao.observarTodas()
+    fun observarTodas(): Flow<List<SolicitudEntity>>
 
-    fun observarConHistorial(id: Long): Flow<SolicitudConHistorial?> = dao.observarConHistorial(id)
+    fun observarConHistorial(id: Long): Flow<SolicitudConHistorial?>
 
-    suspend fun obtenerConHistorial(id: Long): SolicitudConHistorial? = dao.obtenerConHistorial(id)
+    suspend fun obtenerConHistorial(id: Long): SolicitudConHistorial?
 
     /** Crea la solicitud con código DEMO-00X y su primer registro de historial. */
-    open suspend fun crear(perfilId: Long, categoria: Categoria): Long =
-        dao.crear(perfilId, categoria, reloj())
+    suspend fun crear(perfilId: Long, categoria: Categoria): Long
 
-    open suspend fun cambiarEstado(id: Long, estado: EstadoSolicitud): Boolean =
-        dao.cambiarEstado(id, estado, reloj())
+    suspend fun cambiarEstado(id: Long, estado: EstadoSolicitud): Boolean
 
     /** TT-40: datos para el formulario de edición. null si no existe o no hay servicio. */
-    open suspend fun obtenerParaEditar(id: Long): DatosSolicitud? = null
+    suspend fun obtenerParaEditar(id: Long): DatosSolicitud?
 
     /** TT-40: cambia alias y categoría. false si no existe o no hay servicio. */
-    open suspend fun actualizar(id: Long, alias: String, categoria: Categoria): Boolean = false
+    suspend fun actualizar(id: Long, alias: String, categoria: Categoria): Boolean
 
     /** Borra la solicitud. Devuelve false si ya no existía. */
-    open suspend fun eliminar(id: Long): Boolean = dao.borrar(id) > 0
+    suspend fun eliminar(id: Long): Boolean
 
     /** Trae la lista del servicio y actualiza la copia local. Sin servicio no hace nada. */
-    open suspend fun sincronizar() {}
+    suspend fun sincronizar()
 
     /** Trae del servicio el detalle (con historial) de una solicitud. Sin servicio no hace nada. */
-    open suspend fun sincronizarDetalle(id: Long) {}
+    suspend fun sincronizarDetalle(id: Long)
 }

@@ -1,5 +1,6 @@
 package cl.duoc.tiotecpreventivo.viewmodel
 
+import cl.duoc.tiotecpreventivo.repository.DispositivoRepositoryLocal
 import cl.duoc.tiotecpreventivo.data.imagenes.AlmacenImagenesLocal
 import cl.duoc.tiotecpreventivo.data.local.entity.SistemaOperativo
 import cl.duoc.tiotecpreventivo.domain.ValidadorFormularios
@@ -41,7 +42,7 @@ class DispositivosViewModelTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         dao.filas.value = listOf(dispositivoDePrueba(1, "Teléfono de prueba"))
         viewModel = DispositivosViewModel(
-            DispositivoRepository(dao) { 1_000L },
+            DispositivoRepositoryLocal(dao) { 1_000L },
             PerfilRepository(perfiles),
             AlmacenImagenesLocal(carpeta.root)
         )

@@ -97,6 +97,18 @@ backend/
 
 Ningún Composable accede a Room ni a la red directamente: los ViewModels reciben los repositorios desde `AppContainer`, que se crea en `TioTecApplication`. **El servicio es la fuente de verdad y Room es la copia local** (ver `docs/TT-29-conexion-microservicios.md`).
 
+### Herencia y polimorfismo en los repositorios (TT-41)
+
+| Interfaz | Implementación local (Room) | Implementación sincronizada (hereda de la local) |
+|---|---|---|
+| `SolicitudRepository` | `SolicitudRepositoryLocal` | `SolicitudRepositorySincronizado` |
+| `DispositivoRepository` | `DispositivoRepositoryLocal` | `DispositivoRepositorySincronizado` |
+
+`AppContainer` entrega la versión sincronizada con el tipo de la interfaz, así que los ViewModels no saben cuál
+están usando. La sincronizada sobrescribe las operaciones que pasan por el microservicio y hereda las lecturas de Room.
+La local es la clase base y se usa directamente en las pruebas. `RepositoriosPolimorfismoTest` muestra que el mismo
+llamado se comporta distinto según la implementación.
+
 ## 5. Endpoints utilizados
 
 ### Microservicios propios (los consume la app, TT-29)

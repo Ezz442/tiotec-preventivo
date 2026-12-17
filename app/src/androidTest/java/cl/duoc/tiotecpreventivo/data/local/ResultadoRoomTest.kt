@@ -1,5 +1,6 @@
 package cl.duoc.tiotecpreventivo.data.local
 
+import cl.duoc.tiotecpreventivo.repository.DispositivoRepositoryLocal
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -52,7 +53,7 @@ class ResultadoRoomTest {
             TioTecDatabase::class.java
         ).build()
         perfiles = PerfilRepository(db.perfilDao())
-        dispositivos = DispositivoRepository(db.dispositivoDao())
+        dispositivos = DispositivoRepositoryLocal(db.dispositivoDao())
         evaluaciones = EvaluacionRepository(db.evaluacionDao(), db.dispositivoDao(), catalogo)
         acciones = AccionRepository(db.accionDao())
     }
