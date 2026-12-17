@@ -10,6 +10,7 @@ import cl.duoc.tiotecpreventivo.repository.AuthRepository
 import cl.duoc.tiotecpreventivo.repository.UsuariosAdminRepository
 import cl.duoc.tiotecpreventivo.repository.SesionRepository
 import cl.duoc.tiotecpreventivo.repository.CatalogoRepository
+import cl.duoc.tiotecpreventivo.repository.ContenidoRepository
 import cl.duoc.tiotecpreventivo.repository.DispositivoRepository
 import cl.duoc.tiotecpreventivo.repository.EvaluacionRepository
 import cl.duoc.tiotecpreventivo.data.imagenes.AlmacenImagenes
@@ -39,6 +40,11 @@ class AppContainer(context: Context) {
     private val baseDeDatos: TioTecDatabase by lazy { TioTecDatabase.obtener(context) }
 
     val catalogoRepository: CatalogoRepository by lazy { CatalogoRepositoryLocal() }
+
+    /** TT-39: contenidos que crea el administrador, guardados en Room. */
+    val contenidoRepository: ContenidoRepository by lazy {
+        ContenidoRepository(baseDeDatos.contenidoDao())
+    }
 
     val perfilRepository: PerfilRepository by lazy {
         PerfilRepository(baseDeDatos.perfilDao())

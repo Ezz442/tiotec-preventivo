@@ -22,6 +22,20 @@ data class ValidacionDispositivo(
     val valida: Boolean get() = errorNombre == null && errorSistemaOperativo == null
 }
 
+/** Resultado de validar el formulario de contenidos del administrador (TT-39). */
+data class ValidacionContenido(
+    val tituloLimpio: String,
+    val resumenLimpio: String,
+    val cuerpoLimpio: String,
+    val errorCategoria: String? = null,
+    val errorTitulo: String? = null,
+    val errorResumen: String? = null,
+    val errorCuerpo: String? = null
+) {
+    val valida: Boolean
+        get() = errorCategoria == null && errorTitulo == null && errorResumen == null && errorCuerpo == null
+}
+
 /** Resultado de validar el formulario de inicio de sesión (TT-36). */
 data class ValidacionLogin(
     val correoLimpio: String,
@@ -88,8 +102,7 @@ data class ValidacionCambioContrasena(
  *
  * Los ViewModels llaman a estas funciones al guardar y copian los errores por campo
  * a su UiState; las pantallas solo los muestran. La fecha y hora de los recordatorios
- * se validan en [ValidadorRecordatorio] y la respuesta de cada pregunta en
- * EvaluacionViewModel, con el mismo criterio.
+ * se validan en [ValidadorRecordatorio].
  *
  * No se agregan campos personales: la app solo pide un alias, el nombre de un
  * dispositivo de prueba, selecciones y fechas.
@@ -114,6 +127,24 @@ object ValidadorFormularios {
     const val SISTEMA_VACIO = "Selecciona un sistema operativo."
 
     const val CATEGORIA_VACIA = "Selecciona una categoría."
+
+    // TT-39: respuesta obligatoria y formulario de contenidos.
+    const val RESPUESTA_VACIA = "Selecciona una respuesta para continuar."
+    const val RESPUESTA_PENDIENTE = "Responde esta pregunta antes de revisar."
+
+    const val TITULO_MINIMO = 3
+    const val TITULO_MAXIMO = 60
+    const val RESUMEN_MINIMO = 10
+    const val RESUMEN_MAXIMO = 120
+    const val CUERPO_MINIMO = 20
+    const val CUERPO_MAXIMO = 1000
+
+    const val TITULO_VACIO = "Ingresa un título."
+    const val TITULO_LARGO = "El título debe tener entre 3 y 60 caracteres."
+    const val RESUMEN_VACIO = "Ingresa un resumen."
+    const val RESUMEN_LARGO = "El resumen debe tener entre 10 y 120 caracteres."
+    const val CUERPO_VACIO = "Escribe el contenido."
+    const val CUERPO_LARGO = "El texto debe tener entre 20 y 1000 caracteres."
 
     // TT-36: login y registro. Mismas reglas que usuarios-service (RegistroRequest).
     const val NOMBRE_USUARIO_MINIMO = 2
@@ -275,6 +306,48 @@ object ValidadorFormularios {
             repetir != contrasena -> REPETIR_DISTINTA
             else -> null
         }
+
+    // #respuesta obligatoria de la evaluacion (TT-39)
+    fun validarRespuesta(respondida: Boolean): String? =
+        if (respondida) null else RESPUESTA_VACIA
+
+    /** Mismo criterio al intentar revisar con preguntas pendientes. */
+    fun validarRespuestaAntesDeRevisar(respondida: Boolean): String? =
+        if (respondida) null else RESPUESTA_PENDIENTE
+
+    // #valida el formulario de contenidos (TT-39)
+    fun validarContenido(
+        categoria: Categoria?,
+        titulo: String,
+        resumen: String,
+        cuerpo: String
+    ): ValidacionContenido {
+        val tituloLimpio = normalizar(titulo)
+        val resumenLimpio = normalizar(resumen)
+        // El cuerpo conserva sus saltos de línea.
+        val cuerpoLimpio = cuerpo.trim()
+        return ValidacionContenido(
+            tituloLimpio = tituloLimpio,
+            resumenLimpio = resumenLimpio,
+            cuerpoLimpio = cuerpoLimpio,
+            errorCategoria = if (categoria == null) CATEGORIA_VACIA else null,
+            errorTitulo = when {
+                tituloLimpio.isEmpty() -> TITULO_VACIO
+                tituloLimpio.length !in TITULO_MINIMO..TITULO_MAXIMO -> TITULO_LARGO
+                else -> null
+            },
+            errorResumen = when {
+                resumenLimpio.isEmpty() -> RESUMEN_VACIO
+                resumenLimpio.length !in RESUMEN_MINIMO..RESUMEN_MAXIMO -> RESUMEN_LARGO
+                else -> null
+            },
+            errorCuerpo = when {
+                cuerpoLimpio.isEmpty() -> CUERPO_VACIO
+                cuerpoLimpio.length !in CUERPO_MINIMO..CUERPO_MAXIMO -> CUERPO_LARGO
+                else -> null
+            }
+        )
+    }
 
     // #valida que haya categoria
     fun validarSolicitud(categoria: Categoria?): String? =

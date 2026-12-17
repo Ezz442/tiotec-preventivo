@@ -7,6 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import cl.duoc.tiotecpreventivo.data.local.dao.AccionDao
+import cl.duoc.tiotecpreventivo.data.local.dao.ContenidoDao
 import cl.duoc.tiotecpreventivo.data.local.dao.DispositivoDao
 import cl.duoc.tiotecpreventivo.data.local.dao.EvaluacionDao
 import cl.duoc.tiotecpreventivo.data.local.dao.PerfilDao
@@ -14,6 +15,7 @@ import cl.duoc.tiotecpreventivo.data.local.dao.RecordatorioDao
 import cl.duoc.tiotecpreventivo.data.local.dao.SincronizacionDao
 import cl.duoc.tiotecpreventivo.data.local.dao.SolicitudDao
 import cl.duoc.tiotecpreventivo.data.local.entity.AccionEntity
+import cl.duoc.tiotecpreventivo.data.local.entity.ContenidoEntity
 import cl.duoc.tiotecpreventivo.data.local.entity.DispositivoEntity
 import cl.duoc.tiotecpreventivo.data.local.entity.EvaluacionEntity
 import cl.duoc.tiotecpreventivo.data.local.entity.HistorialSolicitudEntity
@@ -41,9 +43,10 @@ import cl.duoc.tiotecpreventivo.data.local.entity.SolicitudEntity
         AccionEntity::class,
         RecordatorioEntity::class,
         SolicitudEntity::class,
-        HistorialSolicitudEntity::class
+        HistorialSolicitudEntity::class,
+        ContenidoEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 abstract class TioTecDatabase : RoomDatabase() {
@@ -55,6 +58,7 @@ abstract class TioTecDatabase : RoomDatabase() {
     abstract fun recordatorioDao(): RecordatorioDao
     abstract fun solicitudDao(): SolicitudDao
     abstract fun sincronizacionDao(): SincronizacionDao
+    abstract fun contenidoDao(): ContenidoDao
 
     companion object {
         const val NOMBRE = "tiotec_preventivo.db"
@@ -72,8 +76,19 @@ abstract class TioTecDatabase : RoomDatabase() {
             }
         }
 
+        /** TT-39 (versión 2 → 3): tabla para los contenidos que crea el administrador. */
+        val MIGRACION_2_3: Migration = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `contenido` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`categoria` TEXT NOT NULL, `titulo` TEXT NOT NULL, `resumen` TEXT NOT NULL, " +
+                        "`cuerpo` TEXT NOT NULL)"
+                )
+            }
+        }
+
         /** Migraciones entre versiones. */
-        val MIGRACIONES: Array<Migration> = arrayOf(MIGRACION_1_2)
+        val MIGRACIONES: Array<Migration> = arrayOf(MIGRACION_1_2, MIGRACION_2_3)
 
         @Volatile
         private var instancia: TioTecDatabase? = null

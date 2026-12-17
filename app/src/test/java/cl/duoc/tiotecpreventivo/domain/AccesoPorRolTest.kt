@@ -53,4 +53,12 @@ class AccesoPorRolTest {
     fun cadaPermisoTieneUnaDescripcionParaMostrar() {
         Permiso.entries.forEach { assertTrue(it.name, it.descripcion.isNotBlank()) }
     }
+
+    @Test
+    fun laGestionDeContenidosExigeSuPermiso() {
+        assertEquals(
+            Permiso.GESTIONAR_CONTENIDOS,
+            AccesoPorRol.permisoRequerido(AccesoPorRol.RUTA_GESTION_CONTENIDOS)
+        )
+    }
 }

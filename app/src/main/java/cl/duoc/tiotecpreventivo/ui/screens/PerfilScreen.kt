@@ -55,6 +55,8 @@ fun PerfilScreen(
     onAbrirCuenta: () -> Unit = {},
     /** TT-38: abre la gestión de usuarios; el botón solo aparece con permiso GESTIONAR_USUARIOS. */
     onAbrirUsuarios: () -> Unit = {},
+    /** TT-39: abre la gestión de contenidos; solo con permiso GESTIONAR_CONTENIDOS. */
+    onAbrirContenidos: () -> Unit = {},
     /** TT-26: el Snackbar ya mostró el resultado de guardar. */
     onConsumirMensaje: () -> Unit = {}
 ) {
@@ -195,6 +197,15 @@ fun PerfilScreen(
                 ) {
                     // #boton ir a gestion de usuarios (solo administrador, TT-38)
                     Text("Gestión de usuarios")
+                }
+            }
+
+            if (sesion != null && sesion.tiene(Permiso.GESTIONAR_CONTENIDOS)) {
+                OutlinedButton(
+                    onClick = onAbrirContenidos, modifier = Modifier.fillMaxWidth()
+                ) {
+                    // #boton ir a gestion de contenidos (solo administrador, TT-39)
+                    Text("Gestión de contenidos")
                 }
             }
 
