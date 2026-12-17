@@ -59,6 +59,9 @@ import cl.duoc.tiotecpreventivo.ui.screens.InicioScreen
 import cl.duoc.tiotecpreventivo.ui.screens.PerfilScreen
 import cl.duoc.tiotecpreventivo.ui.screens.ResultadoScreen
 import cl.duoc.tiotecpreventivo.ui.screens.SolicitudDetalleScreen
+import cl.duoc.tiotecpreventivo.ui.screens.EditarSolicitudScreen
+import cl.duoc.tiotecpreventivo.viewmodel.EditarSolicitudViewModel
+import cl.duoc.tiotecpreventivo.viewmodel.EditarSolicitudViewModelFactory
 import cl.duoc.tiotecpreventivo.ui.screens.SolicitudesScreen
 import cl.duoc.tiotecpreventivo.ui.screens.UsuariosAdminScreen
 import cl.duoc.tiotecpreventivo.ui.theme.TioTecPreventivoTheme
@@ -102,6 +105,7 @@ private const val RUTA_CONTENIDO = "contenido/{contenidoId}"
 private const val RUTA_HISTORIAL = "historial"
 private const val RUTA_SOLICITUDES = "solicitudes"
 private const val RUTA_SOLICITUD_DETALLE = "solicitud/{solicitudId}"
+private const val RUTA_EDITAR_SOLICITUD = AccesoPorRol.RUTA_EDITAR_SOLICITUD
 private const val RUTA_COMUNIDAD = "comunidad"
 private const val RUTA_CUENTA = "cuenta"
 private const val RUTA_USUARIOS = AccesoPorRol.RUTA_USUARIOS
@@ -154,17 +158,18 @@ fun TioTecApp(
     val enHistorial = rutaActual == RUTA_HISTORIAL
     val enSolicitudes = rutaActual == RUTA_SOLICITUDES
     val enSolicitudDetalle = rutaActual == RUTA_SOLICITUD_DETALLE
+    val enEditarSolicitud = rutaActual == RUTA_EDITAR_SOLICITUD
     val enComunidad = rutaActual == RUTA_COMUNIDAD
     val enCuenta = rutaActual == RUTA_CUENTA
     val enUsuarios = rutaActual == RUTA_USUARIOS
     val enGestionContenidos = rutaActual == RUTA_GESTION_CONTENIDOS
     val enPantallaSecundaria =
-        enDispositivos || enAjustes || enResultado || enContenido || enHistorial || enSolicitudes || enSolicitudDetalle || enComunidad || enCuenta || enUsuarios || enGestionContenidos
+        enDispositivos || enAjustes || enResultado || enContenido || enHistorial || enSolicitudes || enSolicitudDetalle || enComunidad || enCuenta || enUsuarios || enGestionContenidos || enEditarSolicitud
     val esCompacto = windowWidthSizeClass == WindowWidthSizeClass.Compact
 
     val destinoSeleccionado = when {
         enDispositivos || enResultado || enHistorial -> DestinoPrincipal.INICIO.ruta
-        enAjustes || enSolicitudes || enSolicitudDetalle || enCuenta || enUsuarios || enGestionContenidos -> DestinoPrincipal.PERFIL.ruta
+        enAjustes || enSolicitudes || enSolicitudDetalle || enCuenta || enUsuarios || enGestionContenidos || enEditarSolicitud -> DestinoPrincipal.PERFIL.ruta
         enContenido || enComunidad -> DestinoPrincipal.APRENDE.ruta
         else -> rutaActual
     }
@@ -238,6 +243,7 @@ fun TioTecApp(
                             enHistorial -> "Historial de evaluaciones"
                             enSolicitudes -> "Solicitudes de asistencia"
                             enSolicitudDetalle -> "Detalle de solicitud"
+                            enEditarSolicitud -> "Editar solicitud"
                             enComunidad -> "Comunidad"
                             enCuenta -> "Mi cuenta"
                             enUsuarios -> "Gestión de usuarios"
@@ -625,7 +631,37 @@ fun TioTecApp(
                         onConfirmarEliminar = detalleViewModel::confirmarEliminar,
                         onCancelarEliminar = detalleViewModel::cancelarEliminar,
                         onVolver = { navController.popBackStack() },
-                        puedeAtender = sesion.permite(Permiso.ATENDER_SOLICITUDES)
+                        puedeAtender = sesion.permite(Permiso.ATENDER_SOLICITUDES),
+                        onEditar = if (sesion.permite(Permiso.CREAR_SOLICITUDES)) {
+                            { navController.navigate("solicitud/$solicitudId/editar") { launchSingleTop = true } }
+                        } else {
+                            null
+                        }
+                    )
+                }
+
+                // #pantalla editar solicitud (TT-40)
+                composable(
+                    route = RUTA_EDITAR_SOLICITUD,
+                    arguments = listOf(navArgument("solicitudId") { type = NavType.LongType })
+                ) { entrada ->
+                    val solicitudId = requireNotNull(entrada.arguments).getLong("solicitudId")
+                    val contenedor =
+                        (LocalContext.current.applicationContext as TioTecApplication).contenedor
+                    val viewModel: EditarSolicitudViewModel = viewModel(
+                        factory = remember(contenedor, solicitudId) {
+                            EditarSolicitudViewModelFactory(solicitudId, contenedor.solicitudRepository)
+                        }
+                    )
+                    val uiState by viewModel.uiState.collectAsState()
+
+                    EditarSolicitudScreen(
+                        uiState = uiState,
+                        onAliasChange = viewModel::cambiarAlias,
+                        onCategoriaChange = viewModel::cambiarCategoria,
+                        onGuardar = viewModel::guardar,
+                        onReintentar = viewModel::cargar,
+                        onVolver = { navController.popBackStack(RUTA_SOLICITUD_DETALLE, inclusive = false) }
                     )
                 }
 

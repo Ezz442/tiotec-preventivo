@@ -80,6 +80,35 @@ class SolicitudRepositorySincronizado(
         }
     }
 
+    // #CRUD leer para editar: GET al servicio (ahi esta el alias)
+    override suspend fun obtenerParaEditar(id: Long): DatosSolicitud? {
+        val dto = try {
+            llamarServicio { api.obtener(id) }
+        } catch (e: ErrorRemoto) {
+            if (!e.noExiste) throw e
+            sincronizacionDao.borrarSolicitud(id)
+            return null
+        }
+        val perfil = perfilDao.obtener() ?: return null
+        val entidad = dto.aEntidad(perfil.id)
+            ?: throw ErrorRemoto("El servicio devolvió una categoría o estado desconocido.")
+        sincronizacionDao.guardarSolicitudCompleta(entidad, dto.historialEntidades())
+        return DatosSolicitud(dto.alias, entidad.categoria, entidad.estado)
+    }
+
+    // #CRUD editar: PUT al servicio (solo PENDIENTE; el servicio lo valida)
+    override suspend fun actualizar(id: Long, alias: String, categoria: Categoria): Boolean {
+        val perfil = perfilDao.obtener() ?: return false
+        return try {
+            guardar(llamarServicio { api.actualizar(id, SolicitudPeticion(alias, categoria.name)) }, perfil.id)
+            true
+        } catch (e: ErrorRemoto) {
+            if (!e.noExiste) throw e
+            sincronizacionDao.borrarSolicitud(id)
+            false
+        }
+    }
+
     // #CRUD eliminar: DELETE al servicio
     override suspend fun eliminar(id: Long): Boolean {
         try {

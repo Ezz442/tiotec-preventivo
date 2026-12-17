@@ -36,6 +36,15 @@ data class ValidacionContenido(
         get() = errorCategoria == null && errorTitulo == null && errorResumen == null && errorCuerpo == null
 }
 
+/** Resultado de validar el formulario de edición de una solicitud (TT-40). */
+data class ValidacionSolicitud(
+    val aliasLimpio: String,
+    val errorAlias: String? = null,
+    val errorCategoria: String? = null
+) {
+    val valida: Boolean get() = errorAlias == null && errorCategoria == null
+}
+
 /** Resultado de validar el formulario de inicio de sesión (TT-36). */
 data class ValidacionLogin(
     val correoLimpio: String,
@@ -346,6 +355,16 @@ object ValidadorFormularios {
                 cuerpoLimpio.length !in CUERPO_MINIMO..CUERPO_MAXIMO -> CUERPO_LARGO
                 else -> null
             }
+        )
+    }
+
+    // #valida alias y categoria al editar una solicitud (TT-40). Mismas reglas que solicitudes-service.
+    fun validarEdicionSolicitud(alias: String, categoria: Categoria?): ValidacionSolicitud {
+        val aliasLimpio = normalizar(alias)
+        return ValidacionSolicitud(
+            aliasLimpio = aliasLimpio,
+            errorAlias = errorTexto(aliasLimpio, ALIAS_VACIO, ALIAS_LARGO, ALIAS_PERSONAL),
+            errorCategoria = validarSolicitud(categoria)
         )
     }
 
